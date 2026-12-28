@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>电学实验室</title>
+<meta name="claude:search" content="初中和高中电学实验的交互网站。可以拖动仪器、连接导线、读电表、记录数据并自动画图线，包含 57 个实验、自由实验台、仪器图鉴和读数练习。深青色实验台面，仪器仿照实物绘制。类似虚拟物理实验室、NOBOOK、PhET 电路模拟。">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="defs"></div>
+<header class="top"><div class="wrap"><a class="logo" href="#home">电学实验室</a><nav><a href="#home">实验</a><a href="#bench">自由实验台</a><a href="#tools">仪器图鉴</a><a href="#reading">读数练习</a></nav></div></header>
+<main id="app"><p class="wrap">正在布置实验台…</p></main>
+<footer><div class="wrap">实验数据由电路方程实时计算，电表按真实内阻建模。家庭电路部分只供模拟，请勿自行操作 220 V 线路。</div></footer>
+<script src="js/engine.js"></script>
+<script src="js/parts.js"></script>
+<script src="js/bench.js"></script>
+<script src="js/exp-junior.js"></script>
+<script src="js/exp-senior.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/diagram.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
