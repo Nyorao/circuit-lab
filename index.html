@@ -40,7 +40,7 @@ em{font-style:normal;color:var(--red)}
 
 /* 实验目录 */
 #nav{width:236px;flex:none;display:flex;flex-direction:column;border-right:1px solid var(--line);background:#fafafa}
-.pg-bench #nav,.pg-tools #nav,.pg-reading #nav{display:none}
+.pg-home #nav,.pg-bench #nav,.pg-tools #nav,.pg-reading #nav{display:none}
 .find{display:flex;gap:4px;padding:8px;flex:none}.find input{flex:1}.find select{width:74px;padding:2px 4px;font-size:13px}
 .tree{flex:1;overflow:auto;padding-bottom:16px}.tree h2{font-size:13px;font-weight:400;color:var(--mut);padding:8px 12px 2px}
 summary{cursor:pointer;padding:3px 12px;user-select:none}summary:hover{background:#efefef}summary small{color:#888;font-size:12px;margin-left:6px}
@@ -114,6 +114,16 @@ th,td{padding:3px 8px;border:solid #ddd;border-width:0 1px 1px 0;text-align:cent
 .tray h2{font-size:12px;font-weight:400;color:var(--mut);padding:8px 8px 2px}.free>.tray [data-new]{width:100%;height:68px}
 .fly{position:fixed;z-index:50;transform:translate(-50%,-50%);pointer-events:none;opacity:.85}
 
+/* 首页 */
+.home{max-width:1320px;margin:auto;padding:14px 20px 30px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:0 36px;align-items:start}
+.home .find{padding:0 0 6px;max-width:420px}
+.lst>h2{font-size:17px;padding:14px 0 6px;border-bottom:2px solid #333}h2 small{font-size:13px;font-weight:400;color:var(--mut);margin-left:8px}
+.ch{display:grid;grid-template-columns:132px minmax(0,1fr);gap:0 14px;padding:6px 0;border-bottom:1px solid #e6e6e6}
+.ch h3{font-size:14px}.ch h3 button{border:0;background:none;padding:3px 0;min-height:0;font-weight:700;white-space:normal;text-align:left;line-height:1.5;pointer-events:none}.ch h3 small{display:none}
+.ch>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:0 10px;align-items:start}.ch a{display:flex;align-items:center;gap:6px;padding:3px 8px;border-radius:3px}.ch a:hover,.ch a:focus-visible{background:var(--sel);color:var(--act)}.ch em{font-size:12px;margin-left:5px;white-space:nowrap}
+.home aside{position:sticky;top:14px}.pv{border:1px solid var(--line);padding:12px 14px}.pv h2{font-size:15px}.pv h2 small{display:block;margin:0}.pv .pic{height:196px;display:grid;place-items:center;margin:4px 0}.pv .pic>div{width:100%;padding:0}.pv .pic svg{width:100%;height:auto;max-height:190px}.pv .ds{cursor:auto}.sc1 canvas{width:100%;display:block}.pv p{font-size:13px;margin-bottom:6px}.pv .btn{display:inline-block;padding:5px 16px;border-radius:3px;margin-top:4px}.had{font-size:13px;color:var(--mut);margin-left:10px}
+.ent{margin-top:12px;border:1px solid var(--line);border-bottom:0}.ent a{display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--line)}.ent a:hover{background:#f3f3f3}.ent svg{width:56px;height:44px;flex:none}.ent b,.ent small{display:block}.ent small{font-size:12.5px;color:var(--mut)}
+
 /* 仪器图鉴、读数练习 */
 .page{max-width:1180px;margin:auto;padding:14px 16px 30px}.page h1{margin-bottom:8px}.page>h2{margin:22px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--line);scroll-margin-top:8px}
 .chips{display:flex;flex-wrap:wrap;gap:4px}
@@ -131,7 +141,8 @@ article{display:grid;grid-template-columns:130px minmax(0,1fr) 92px;gap:0 12px;a
 .top{height:46px}.logo,.top nav,.cnt{display:none}.mn{display:grid;place-items:center;width:48px;border:0;background:none;border-radius:0}.here{display:block;align-self:center;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:12px}
 .top nav{position:fixed;z-index:31;top:0;left:0;width:min(320px,86vw);height:52px;background:#f0f0f0;border-bottom:1px solid #ccc;padding-left:env(safe-area-inset-left)}.open .top nav{display:flex}.top nav a{flex:1;padding:0 2px;line-height:51px;text-align:center;font-size:14px}
 #nav,.pg-bench #nav,.pg-tools #nav,.pg-reading #nav{display:none;position:fixed;z-index:30;top:52px;left:0;bottom:0;width:min(320px,86vw);padding-left:env(safe-area-inset-left);font-size:15px}.open #nav{display:flex!important}.open .shade{display:block;position:fixed;z-index:29;inset:0;background:#0006}
-.pg-dir .mn,.pg-dir #app{display:none}.pg-dir .here{padding-left:14px}.pg-dir .top{height:auto;flex-wrap:wrap}.pg-dir .here{line-height:44px}.pg-dir .top nav{display:flex;position:static;width:100%;height:44px;border:0;border-top:1px solid #ddd}.pg-dir .top nav a{line-height:43px}.pg-dir #nav{display:flex;position:static;width:100%;border:0;background:#fff}
+.pg-home .mn{display:none}.pg-home .here{padding-left:14px}.pg-home .top{height:auto;flex-wrap:wrap}.pg-home .here{line-height:44px}.pg-home .top nav{display:flex;position:static;width:100%;height:44px;border:0;border-top:1px solid #ddd}.pg-home .top nav a{line-height:43px}
+.home{grid-template-columns:minmax(0,1fr);gap:14px;padding:14px 18px 30px}.home aside{position:static;order:-1;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}.ent{margin:0;display:flex;flex-direction:column}.ent a{flex:1}.ch a{padding-block:9px}.ch h3 button{padding-block:9px}
 summary{padding:9px 14px}.tree a{padding:10px 14px 10px 34px}.tree h2{padding:10px 14px 4px}.find select{width:90px}
 .lab,.lab.big,.free{grid-template-columns:minmax(0,1fr);grid-template-rows:var(--sp,50%) 14px auto minmax(0,1fr)}.free>*,.lab>*{grid-column:1!important;grid-row:auto!important}
 .ttl,.line,.wd{display:none}
@@ -150,6 +161,13 @@ summary{padding:9px 14px}.tree a{padding:10px 14px 10px 34px}.tree h2{padding:10
 @media(max-width:1199px) and (orientation:landscape) and (max-height:480px){.bar button{min-height:40px;min-width:40px}.bar button span{display:none}.bar .seg button{min-width:0}.tabs button{min-height:40px;font-size:14px}.shelf{top:41px}}
 @media(pointer:coarse){:root{--th:42px}.bar button,.tabs button{min-height:44px}.dia .h button,.data .h button,.find input,.find select{min-height:42px}.find input,.find select,.fld input,.fld select,.num input,#ans,.ld select{font-size:16px}.fld input[type=range]{height:42px}.chk{min-height:42px}.chk input{width:22px;height:22px}.wire>path:first-child{stroke-width:30}.ld select{min-height:42px}.ttl nav a{padding:8px 4px}}
 
+/* 首页在手机上：章节可以收起 */
+@media(max-width:699px){
+.home{display:flex;flex-direction:column;padding:12px 14px 30px;gap:14px}.home>*{width:100%}.home aside{display:block}.pv .pic,.pv p{display:none}.pv{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;padding:10px 12px}.pv .btn{grid-row:1/3;grid-column:2;margin:0;line-height:28px}.had{margin:0;grid-column:1}
+.ent{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:0;gap:8px;margin-top:10px}.ent a{flex-direction:column;gap:2px;padding:8px 2px;border:1px solid var(--line);text-align:center}.ent small{display:none}.ent b{font-weight:400}
+.home .find{max-width:none}.ch{display:block;padding:0}.ch h3 button{width:100%;padding:11px 2px;pointer-events:auto;font-weight:400;font-size:16px;display:flex;align-items:center}.ch h3 small{display:inline;color:#888;font-size:13px;font-weight:400;margin-left:8px}.ch h3 button:before{content:"";border:5px solid transparent;border-left:7px solid #555;margin-right:6px}.ch.open h3 button:before{transform:translate(-2px,3px) rotate(90deg)}.ch>div{display:none;padding-bottom:8px}.ch.open>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}.ch a{padding:10px 8px 10px 20px;font-size:15px}
+}
+
 /* 全屏实验台 */
 .lock,.lock body{overflow:hidden}
 .bench.full{position:fixed;inset:0;height:auto;z-index:40;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -162,7 +180,7 @@ summary{padding:9px 14px}.tree a{padding:10px 14px 10px 34px}.tree h2{padding:10
 </head>
 <body>
 <div id="defs"></div>
-<header class="top"><button class="mn" aria-label="实验目录" aria-expanded="false"><svg class="ic" viewBox="0 0 18 18"><path d="M3 5h12M3 9h12M3 13h12"/></svg></button><a class="logo" href="#home">电学实验室</a><b class="here"></b><nav><a href="#home">实验</a><a href="#bench">自由实验台</a><a href="#tools">仪器图鉴</a><a href="#reading">读数练习</a></nav><span class="cnt"></span></header>
+<header class="top"><button class="mn" aria-label="实验目录" aria-expanded="false"><svg class="ic" viewBox="0 0 18 18"><path d="M3 5h12M3 9h12M3 13h12"/></svg></button><a class="logo" href="#home">电学实验室</a><b class="here"></b><nav><a href="#home">首页</a><a href="#exp">实验</a><a href="#bench">自由实验台</a><a href="#tools">仪器图鉴</a><a href="#reading">读数练习</a></nav><span class="cnt"></span></header>
 <div class="body"><aside id="nav" aria-label="实验目录"></aside><div class="shade"></div><main id="app"><div class="boot"><p id="boot">正在布置实验台…</p>
 <noscript><style>#boot{display:none}</style><h2>现在的打开方式不能运行实验</h2><p>你正在用文件预览打开，它只显示文字，不运行脚本。微信、QQ 的文件预览和手机自带的“HTML 查看器”都是这样。</p><p>请点右上角菜单，选“用其他应用打开”或“用浏览器打开”，再选 Chrome、Edge 等浏览器。也可以先把文件保存到手机，再从文件管理器里选浏览器打开。</p></noscript></div></main></div>
 <script>
@@ -632,7 +650,7 @@ summary{padding:9px 14px}.tree a{padding:10px 14px 10px 34px}.tree h2{padding:10
   def('lamp', Object.assign({
     name: '小灯泡', cat: '用电器', w: 104, h: 104, terms: [['a', 14, 86, -1, 0, BRS], ['b', 90, 86, 1, 0, BRS]], p: { u: 2.5, i: .3, label: '' },
     f: [{ k: 'u', l: '额定电压（V）', t: 'v', min: .5, max: 36, u: ' V', o: [1.5, 2.5, 3.8, 6, 12].map(x => [x, x + ' V']) }, { k: 'i', l: '额定电流（A）', t: 'v', min: .02, max: 5, u: ' A', o: [.1, .2, .3, .5, 1].map(x => [x, x + ' A']) }],
-    draw: q => wood(104, 32, 72) + rect(37, 58, 30, 20, 3, 'url(#g-brass)') + `<path d="M37 63h30M37 68h30M37 73h30" stroke="#8a6420"/>` + (q.p.label ? txt(52, 98, q.p.label, 12.5, '#fff', 'font-weight="700"') + txt(52, 119, `${q.p.u}V ${q.p.i}A`, 11.5, '#cfe2e2', 'font-weight="600"') : txt(52, 98, `${q.p.u}V ${q.p.i}A`, 11.5, '#fff', 'font-weight="700"')),
+    draw: q => wood(104, 32, 72) + rect(37, 58, 30, 20, 3, 'url(#g-brass)') + `<path d="M37 63h30M37 68h30M37 73h30" stroke="#8a6420"/>` + (q.p.label ? txt(52, 98, q.p.label, 12.5, '#fff', 'font-weight="700"') + txt(52, 119, `${q.p.u}V ${q.p.i}A`, 11.5, '#5a6668', 'font-weight="600"') : txt(52, 98, `${q.p.u}V ${q.p.i}A`, 11.5, '#fff', 'font-weight="700"')),
     live(q) {
       const g = q.d.glow(q), a = clamp(Math.pow(g, .7), 0, 1), b = q.s.burnt;
       return (a > .02 ? `<circle cx="52" cy="34" r="${(30 + 34 * a).toFixed(0)}" fill="url(#g-glow)" opacity="${a.toFixed(2)}"/>` : '') + `<g ${b ? 'data-act="fix" class="hot"' : ''}><path d="M42 58c0-9-13-13-13-27a23 23 0 0 1 46 0c0 14-13 18-13 27z" fill="${b ? '#5d6466' : `rgba(${(225 + 30 * a).toFixed(0)},${(235 - 20 * a).toFixed(0)},${(238 - 143 * a).toFixed(0)},${(.35 + .6 * a).toFixed(2)})`}" stroke="#8b9698" stroke-width="1.4"/><path d="M47 58V36M57 58V36" stroke="#667"/>${b ? '<path d="M47 36l3-5M57 36l-2-7" stroke="#222" stroke-width="2"/>' : `<path d="M47 36q2.5-9 5 0t5 0" fill="none" stroke="${a > .03 ? '#ff7a1a' : '#556'}" stroke-width="2.2"/>`}<path d="M36 22q4-8 11-9" stroke="#fff" stroke-width="3" fill="none" opacity=".7" stroke-linecap="round"/></g>`;
@@ -830,7 +848,7 @@ summary{padding:9px 14px}.tree a{padding:10px 14px 10px 34px}.tree h2{padding:10
   const cmp = (x, y, a, r = 17) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#f6f4ea" stroke="#5b6366" stroke-width="2.5"/><g transform="rotate(${a.toFixed(0)})"><path d="M0 ${-r + 4}L4.5 0H-4.5z" fill="${RED}"/><path d="M0 ${r - 4}L4.5 0H-4.5z" fill="#2e4e9e"/></g></g>`;
   def('oersted', {
     name: '直导线与小磁针', cat: '储能与电磁', w: 230, h: 116, terms: [['a', 14, 30, -1, 0, RED], ['b', 216, 30, 1, 0, BLK]], draw: () => wood(230, 26, 88) + `<path d="M115 92V70" stroke="url(#g-metal)" stroke-width="5"/>` + rect(20, 26, 6, 66, 2, 'url(#g-metal)') + rect(204, 26, 6, 66, 2, 'url(#g-metal)'),
-    live: q => { const a = 90 - Math.atan((q.s.f || 0) * 2.2) * 57.3; return cmp(115, 66, a, 28) + `<path d="M14 30H216" stroke="#c26a35" stroke-width="5"/><path d="M14 28.5H216" stroke="#f0b487" stroke-width="1.2"/>` + (Math.abs(q.s.f || 0) > .02 ? txt(170, 20, q.s.f > 0 ? '电流 →' : '← 电流', 12, '#ffd24a', 'font-weight="700"') : ''); },
+    live: q => { const a = 90 - Math.atan((q.s.f || 0) * 2.2) * 57.3; return cmp(115, 66, a, 28) + `<path d="M14 30H216" stroke="#c26a35" stroke-width="5"/><path d="M14 28.5H216" stroke="#f0b487" stroke-width="1.2"/>` + (Math.abs(q.s.f || 0) > .02 ? txt(170, 20, q.s.f > 0 ? '电流 →' : '← 电流', 12, '#b86e00', 'font-weight="700"') : ''); },
     els: () => [{ k: 'R', a: 'a', b: 'b', r: .1, key: 'r' }], step(q, dt) { lp(q.s, 'f', q.i.r || 0, dt, .25); }, obs: q => q.i.r || 0, sym: q => `<path d="M14 30H216" ${S(INK)}/>` + cmp(115, 66, 90 - Math.atan((q.s.f || 0) * 2.2) * 57.3, 24), info: q => `偏转 ${f1(Math.abs(Math.atan((q.s.f || 0) * 2.2) * 57.3), 0)}°`,
     use: '导线沿南北方向放在小磁针正上方。通电后磁针偏转，说明电流周围有磁场。', care: '导线若沿东西方向放置，磁针可能不偏转。'
   });
@@ -903,6 +921,72 @@ summary{padding:9px 14px}.tree a{padding:10px 14px 10px 34px}.tree h2{padding:10
       `<clipPath id="c-dial"><rect x="9" y="9" width="132" height="90" rx="6"/></clipPath><clipPath id="c-mm"><rect x="10" y="10" width="200" height="118" rx="8"/></clipPath></defs></svg>`;
   })();
 })(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* 实物导线的走线：横平竖直、转角带圆弧，绕开器材，平行线留出间距，尽量少交叉 */
+(function () {
+  /* 器材轮廓，包括露在外面的文字：灯泡底下的规格、煤油瓶旁的温度 */
+  const body = (q, m) => [q.x - m, q.y - m, q.x + q.d.w + m + (q.type === 'heater' ? 24 : 0), q.y + q.d.h + m + (q.type === 'lamp' && q.p.label ? 18 : 0)];
+  const PAD = 8, GAP = 14, BEND = 34, NEAR = 10;
+
+  /* 从接线柱引出一小段，走到器材轮廓外面。t = [x, y, dx, dy]，q 是所在器材 */
+  function stub(t, q, W, H) {
+    const c = (v, m) => Math.max(5, Math.min(m - 5, v)); return t[2] ? [c(t[2] < 0 ? Math.min(t[0], q.x) - GAP : Math.max(t[0], q.x + q.d.w) + GAP, W), t[1]] : [t[0], c(t[3] < 0 ? Math.min(t[1], q.y) - GAP : Math.max(t[1], q.y + q.d.h) + GAP, H)];
+  }
+  const segs = p => { const o = []; for (let i = 1; i < p.length; i++) { const [a, b] = [p[i - 1], p[i]]; if (a[0] !== b[0] || a[1] !== b[1]) o.push([a[1] === b[1] ? 0 : 1, a[1] === b[1] ? a[1] : a[0], a[1] === b[1] ? Math.min(a[0], b[0]) : Math.min(a[1], b[1]), a[1] === b[1] ? Math.max(a[0], b[0]) : Math.max(a[1], b[1])]); } return o; };
+  const hits = (p, box, own) => box.some((b, i) => !own.includes(i) && segs(p).some(([v, c, l, h]) => v ? c > b[0] && c < b[2] && h > b[1] && l < b[3] : c > b[1] && c < b[3] && h > b[0] && l < b[2]));
+
+  /* jobs：{ a, b, qa, qb, net, pts }，pts 已有的保持不动，其余求最省的路线；quick 用于拖动过程，只布一遍 */
+  function plan(parts, jobs, W, H, quick) {
+    const box = parts.map(q => body(q, PAD)), todo = [];
+    for (const j of jobs) {
+      const { a, b } = j; j.S = stub(a, parts[j.qa], W, H); j.G = stub(b, parts[j.qb], W, H); if (j.pts) continue;
+      /* 两个接线柱正对着：对齐就直连，离得近就在中间转折 */
+      const v = a[2] ? 0 : 1, f = a[2 + v], gap = (b[v] - a[v]) * f; if (f && f === -b[2 + v] && gap > 0) { if (Math.abs(a[1 - v] - b[1 - v]) < .5 && !hits([a, b].map(z => z.slice(0, 2)), box, [j.qa, j.qb])) { j.pts = [a.slice(0, 2), b.slice(0, 2)]; j.fix = true; continue; } if (gap < 2 * GAP + 20) { const m = (a[v] + b[v]) / 2; j.S = v ? [a[0], m] : [m, a[1]]; j.G = v ? [b[0], m] : [m, b[1]]; } }
+      todo.push(j);
+    }
+    if (!todo.length) return;
+    const axis = (k, max) => { const e = [...new Set(jobs.flatMap(j => [j.S[k], j.G[k]]))], o = e.slice(), add = v => { if (v >= 5 && v <= max - 5 && !o.some(x => Math.abs(x - v) < 5)) o.push(v); }; for (let n = 0; n < 3; n++) for (const q of parts) { const e = body(q, 0); add(e[k] - GAP - n * 12); add(e[k + 2] + GAP + n * 12); } add(8); add(max - 8); return o.sort((x, y) => x - y); };
+    const X = axis(0, W), Y = axis(1, H), nx = X.length, ny = Y.length, N = nx * ny;
+    /* 每一小段穿过器材的代价，和具体哪根线无关，只算一次 */
+    const wall = [new Float32Array(N), new Float32Array(N)];
+    for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) for (const b of box) { if (x + 1 < nx && Y[y] > b[1] && Y[y] < b[3] && X[x + 1] > b[0] && X[x] < b[2]) wall[0][y * nx + x] += 160 + 5 * (X[x + 1] - X[x]); if (y + 1 < ny && X[x] > b[0] && X[x] < b[2] && Y[y + 1] > b[1] && Y[y] < b[3]) wall[1][y * nx + x] += 160 + 5 * (Y[y + 1] - Y[y]); }
+    const DX = [1, 0, -1, 0], DY = [0, 1, 0, -1], dirOf = (x, y) => x > 0 ? 0 : y > 0 ? 1 : x < 0 ? 2 : 3;
+    const one = j => {
+      const use = [[], []]; for (const o of jobs) if (o !== j) { const p = o.pts || [o.a, o.S].map(z => z.slice(0, 2)); for (const s of segs(p)) use[s[0]].push([...s, o.net === j.net]); if (!o.pts) for (const s of segs([o.G, o.b.slice(0, 2)])) use[s[0]].push([...s, o.net === j.net]); }
+      const extra = [new Float32Array(N).fill(-1), new Float32Array(N).fill(-1)];
+      const cost = (v, i) => { let c = extra[v][i]; if (c >= 0) return c; const x = i % nx, y = (i - x) / nx, l = v ? Y[y] : X[x], h = v ? Y[y + 1] : X[x + 1], at = v ? X[x] : Y[y]; c = h - l + wall[v][i]; for (const s of use[v]) if (Math.abs(s[1] - at) < NEAR) { const ov = Math.min(h, s[3]) - Math.max(l, s[2]); if (ov > 0) c += s[4] ? 6 + ov * (s[1] === at ? 1.8 : 2.6) : 50 + ov * 5; } for (const s of use[1 - v]) if (s[1] > l && s[1] <= h && at >= s[2] - 3 && at <= s[3] + 3) c += s[4] ? 24 : 95; return extra[v][i] = c; };
+      const s0 = Y.indexOf(j.S[1]) * nx + X.indexOf(j.S[0]), g0 = Y.indexOf(j.G[1]) * nx + X.indexOf(j.G[0]), gx = j.G[0], gy = j.G[1], gd = (dirOf(j.b[2], j.b[3]) + 2) % 4;
+      const D = new Float64Array(N * 4).fill(Infinity), from = new Int32Array(N * 4).fill(-1), hv = [], hk = [];
+      const push = (k, v) => { let i = hv.length; hv.push(v); hk.push(k); while (i) { const p = (i - 1) >> 1; if (hv[p] <= v) break; hv[i] = hv[p]; hk[i] = hk[p]; i = p; } hv[i] = v; hk[i] = k; };
+      const pop = () => { const k = hk[0], v = hv.pop(), q = hk.pop(), n = hv.length; if (n) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= n) break; if (c + 1 < n && hv[c + 1] < hv[c]) c++; if (hv[c] >= v) break; hv[i] = hv[c]; hk[i] = hk[c]; i = c; } hv[i] = v; hk[i] = q; } return k; };
+      const est = n => Math.abs(X[n % nx] - gx) + Math.abs(Y[(n - n % nx) / nx] - gy), st = s0 * 4 + dirOf(j.a[2], j.a[3]); D[st] = 0; push(st, est(s0)); const done = new Uint8Array(N * 4); let end = -1;
+      while (hv.length) {
+        const k = pop(); if (done[k]) continue; done[k] = 1; const n = k >> 2, d = k & 3; if (n === g0 && d === gd) { end = k; break; } const x = n % nx, y = (n - x) / nx;
+        for (let e = 0; e < 4; e++) { if (e === (d + 2) % 4) continue; if (n === g0 && e !== d) { const m = n * 4 + e, c = D[k] + BEND; if (c < D[m]) { D[m] = c; from[m] = from[k] < 0 ? k : from[k]; from[m] = k; push(m, c + est(n)); } } const u = x + DX[e], w = y + DY[e]; if (u < 0 || w < 0 || u >= nx || w >= ny) continue; const m = (w * nx + u) * 4 + e, v = e & 1, i = e === 0 || e === 1 ? n : w * nx + u, c = D[k] + (e === d ? 0 : BEND) + cost(v, i); if (c < D[m]) { D[m] = c; from[m] = k; push(m, c + est(w * nx + u)); } }
+      }
+      const p = [j.b.slice(0, 2)]; for (let k = end; k >= 0; k = from[k]) { const n = k >> 2; p.push([X[n % nx], Y[(n - n % nx) / nx]]); } p.push(j.a.slice(0, 2)); p.reverse(); const o = [];
+      for (const z of p) { const m = o.length, a = o[m - 1], b = o[m - 2]; if (a && a[0] === z[0] && a[1] === z[1]) continue; if (b && (b[0] === a[0] && a[0] === z[0] || b[1] === a[1] && a[1] === z[1])) o[m - 1] = z; else o.push(z); }
+      j.cost = D[end]; return o;
+    };
+    /* 先后顺序会影响交叉的多少：换几种顺序各布一遍，每遍再逐根重布两轮，取总代价最小的 */
+    const far = j => Math.abs(j.S[0] - j.G[0]) + Math.abs(j.S[1] - j.G[1]), order = todo.slice().sort((p, q) => far(p) - far(q)), tries = quick || todo.length < 3 ? 1 : todo.length < 5 ? 4 : 12; let best = Infinity, keep = null, seed = 7;
+    const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    for (let n = 0; n < tries; n++) {
+      const o = order.slice(); if (n === 1) o.reverse(); else if (n) for (let i = o.length - 1; i > 0; i--) { const k = Math.floor(rnd() * (i + 1)); [o[i], o[k]] = [o[k], o[i]]; }
+      for (const j of todo) j.pts = null; for (const j of o) j.pts = one(j); let sum = 0; for (let m = 0; m < 2; m++) { sum = 0; for (const j of o) { j.pts = null; j.pts = one(j); sum += j.cost; } }
+      if (sum < best - .5) { best = sum; keep = todo.map(j => j.pts); }
+    }
+    todo.forEach((j, i) => { j.pts = keep[i]; });
+  }
+
+  /* 折线转成带圆角的路径 */
+  function path(p, r = 14) {
+    let d = `M${p[0][0]} ${p[0][1]}`; for (let i = 1; i < p.length - 1; i++) { const [a, b, c] = [p[i - 1], p[i], p[i + 1]], u = Math.hypot(b[0] - a[0], b[1] - a[1]), v = Math.hypot(c[0] - b[0], c[1] - b[1]), k = Math.min(r, u / 2, v / 2), f = n => +n.toFixed(1); d += `L${f(b[0] - (b[0] - a[0]) / u * k)} ${f(b[1] - (b[1] - a[1]) / u * k)}Q${b[0]} ${b[1]} ${f(b[0] + (c[0] - b[0]) / v * k)} ${f(b[1] + (c[1] - b[1]) / v * k)}`; }
+    const e = p[p.length - 1]; return d + `L${e[0]} ${e[1]}`;
+  }
+  Object.assign(Lab, { wirePlan: plan, wirePath: path, wireHits: (p, parts, own) => hits(p, parts.map(q => body(q, 2)), own) });
+})();
 </script>
 <script>
 /* 实验台：拖器材、接导线、拨开关、调旋钮。物理量全部来自 Sim */
@@ -995,7 +1079,7 @@ summary{padding:9px 14px}.tree a{padding:10px 14px 10px 34px}.tree h2{padding:10
       this.sim = new Sim(); this.sim.speed = c.speed || 1;
       for (const [t, id, x, y, p] of c.parts) this.sim.add(t, id, x, y, p);
       if (wired) (c.wires || []).forEach((w, i) => this.link(...w.split(' ')));
-      this.sel = null; this.rebuild(); this.inspect();
+      this.align(); this.sel = null; this.rebuild(); this.inspect();
     }
     link(a, b, c) {
       const red = t => { const q = this.sim.get(t.split('.')[0]); const d = q && q.d.terms.find(k => k[0] === t.split('.')[1]); if (!d) throw new Error('没有接线柱 ' + t); return d[5]; };
@@ -1039,23 +1123,31 @@ summary{padding:9px 14px}.tree a{padding:10px 14px 10px 34px}.tree h2{padding:10
     }
     place() { for (const q of this.sim.parts) { const n = this.nodes.get(q.id), t = `translate(${q.x} ${q.y})`; n.g.setAttribute('transform', t); n.t.setAttribute('transform', t); n.g.classList.toggle('sel', !!(this.sel && this.sel.q === q)); } this.drawWires(); }
     pos(t) { const [i, k] = t.split('.'), q = this.sim.get(i), d = q.d.terms.find(z => z[0] === k); return [q.x + d[1], q.y + d[2], d[3], d[4]]; }
-    /* 实物导线：先试直接连，如果压到表盘或器材，就从旁边绕过去 */
-    path(a, b, i) {
-      const k = Math.max(24, Math.min(95, Math.hypot(a[0] - b[0], a[1] - b[1]) * .38)) + i % 4 * 5, P = [];
-      const obs = this.sim.parts.map(q => /^(am|vm|galv|head|mm|dmm|sensor|scope|kwh|psu)$/.test(q.type) ? [q.x + 4, q.y + 4, q.x + q.d.w - 4, q.y + q.d.h - (q.type === 'mm' ? 34 : 40), 9] : [q.x + 10, q.y + 8, q.x + q.d.w - 10, q.y + q.d.h - 8, 3.4]);
-      const cub = (p, c1, c2, q) => { const o = []; for (let t = 1; t <= 14; t++) { const u = t / 14, v = 1 - u; o.push([v * v * v * p[0] + 3 * v * v * u * c1[0] + 3 * v * u * u * c2[0] + u * u * u * q[0], v * v * v * p[1] + 3 * v * v * u * c1[1] + 3 * v * u * u * c2[1] + u * u * u * q[1]]); } return o; };
-      const mk2 = via => {
-        const n = via.length, pts = [a, ...via, b]; let d = `M${a[0]} ${a[1]}`, s = 0, len = 0, last = a, pd = null; const hit = new Set();
-        const tan = j => { if (j === 0) return [a[2] * k, a[3] * k]; if (j === n + 1) return [-b[2] * k, -b[3] * k]; const u = pts[j + 1][0] - pts[j - 1][0], v = pts[j + 1][1] - pts[j - 1][1], L = Math.hypot(u, v) || 1, m = Math.min(80, .4 * Math.hypot(pts[j + 1][0] - pts[j][0], pts[j + 1][1] - pts[j][1]), .4 * Math.hypot(pts[j - 1][0] - pts[j][0], pts[j - 1][1] - pts[j][1]) + 14); return [u / L * m, v / L * m]; };
-        for (let j = 0; j <= n; j++) { const p = pts[j], q = pts[j + 1], t1 = tan(j), t2 = tan(j + 1), c1 = [p[0] + t1[0], p[1] + t1[1]], c2 = [q[0] - t2[0], q[1] - t2[1]]; d += `C${c1.map(z => z.toFixed(1)).join(' ')} ${c2.map(z => z.toFixed(1)).join(' ')} ${q[0].toFixed(1)} ${q[1].toFixed(1)}`; for (const z of cub(p, c1, c2, q)) { const ex = z[0] - last[0], ey = z[1] - last[1], el = Math.hypot(ex, ey) || 1; if (pd && (ex * pd[0] + ey * pd[1]) / el < .55) s += 7; pd = [ex / el, ey / el]; len += el; last = z; const nr = Math.min(Math.hypot(z[0] - a[0], z[1] - a[1]), Math.hypot(z[0] - b[0], z[1] - b[1])) < 46; obs.forEach((o, m) => { if (!(nr && o[4] < 9) && z[0] > o[0] && z[0] < o[2] && z[1] > o[1] && z[1] < o[3]) { s += o[4]; hit.add(m); } }); if (z[0] < 4 || z[0] > this.W - 4 || z[1] < 4 || z[1] > this.H - 4) s += 6; } }
-        return { d, s: s + len * .012 + n * 5, hit };
-      };
-      let best = mk2([]); if (best.hit.size) {
-        const sides = m => { const o = obs[m], y = (o[1] + o[3]) / 2, e = 20 + i % 3 * 7; return [[o[0] - e, y], [o[2] + e, y]]; };
-        const own = [a, b].map(t => this.sim.parts.findIndex(q => t[0] >= q.x && t[0] <= q.x + q.d.w && t[1] >= q.y && t[1] <= q.y + q.d.h)).filter(m => m >= 0), cand = [...new Set([...best.hit, ...own])];
-        for (const m of cand) for (const v of sides(m)) { const c = mk2([v]); if (c.s < best.s) best = c; for (const m2 of new Set([...c.hit, ...own])) if (m2 !== m) for (const v2 of sides(m2)) for (const vv of [[v, v2], [v2, v]]) { const c2 = mk2(vv); if (c2.s < best.s) best = c2; } }
+    /* 各接点的颜色：同一个接点上的导线同色。正极红、负极黑；家庭电路按火线红、零线蓝、地线绿 */
+    tints() {
+      const par = {}, f = k => { if (!(k in par)) par[k] = k; while (par[k] !== k) k = par[k]; return k; }; for (const w of this.sim.wires) par[f(w.a)] = f(w.b);
+      const c = {}, set = (t, v) => { if (t in par && !c[f(t)]) c[f(t)] = v; }, P = this.sim.parts, HOME = { L: 0, L1: 0, L2: 0, N: 2, N1: 2, N2: 2, E: 4 };
+      for (const q of P) if (['mains', 'rcd', 'kwh', 'appl'].includes(q.type)) for (const t of q.d.terms) if (t[0] in HOME) set(q.id + '.' + t[0], COL[HOME[t[0]]]);
+      /* 几个电源串联时，中间的接点既接正极又接负极，不算正负极 */
+      const S = P.filter(q => ['cell', 'psu', 'fruit'].includes(q.type)), neg = new Set(S.map(q => f(q.id + '.-'))), pos = new Set(S.map(q => f(q.id + '.+'))); for (const q of S) { if (!neg.has(f(q.id + '.+'))) set(q.id + '.+', COL[0]); if (!pos.has(f(q.id + '.-'))) set(q.id + '.-', COL[3]); }
+      /* 其余接点轮流用蓝、黄、绿；家庭电路避开蓝和绿，免得和零线、地线混淆 */
+      const more = P.some(q => q.type === 'mains') ? [COL[1], '#a3582a', '#8a63c4'] : [COL[2], COL[1], COL[4]]; let n = 0; for (const w of this.sim.wires) { const k = f(w.a); if (!c[k]) c[k] = more[n++ % 3]; } return w => ({ net: f(w.a), c: c[f(w.a)] });
+    }
+    /* 算出每根导线的走线。位置没变、也没被器材压住的沿用原来的，拖动时只重算受影响的几根 */
+    lay(tint) {
+      const P = this.sim.parts, at = new Map(P.map((q, i) => [q.id, i])), old = this.rt || new Map(), rt = new Map(), jobs = this.sim.wires.map(w => {
+        const a = this.pos(w.a), b = this.pos(w.b), qa = at.get(w.a.split('.')[0]), qb = at.get(w.b.split('.')[0]), k = a + '|' + b, o = old.get(w);
+        const j = { a, b, qa, qb, k, net: tint(w).net, pts: o && o.k === k && !Lab.wireHits(o.pts, P, [qa, qb]) ? o.pts : null }; rt.set(w, j); return j;
+      });
+      Lab.wirePlan(P, jobs, this.W, this.H, !!(this.d && this.d.m === 'move')); this.rt = rt; return rt;
+    }
+    /* 载入实验时把首尾相接的器材对齐，导线就能拉直 */
+    align() {
+      const ok = new Set(), P = this.sim.parts, side = t => this.pos(t);
+      for (const w of this.sim.wires) {
+        const a = side(w.a), b = side(w.b), p = this.sim.get(w.a.split('.')[0]), q = this.sim.get(w.b.split('.')[0]); if (p === q || !a[2] || a[2] !== -b[2] || (b[0] - a[0]) * a[2] <= 0) continue; const d = a[1] - b[1]; if (!d || Math.abs(d) > 30) { if (!d) { ok.add(p); ok.add(q); } continue; }
+        const m = !ok.has(q) ? q : !ok.has(p) ? p : null; if (!m) continue; const y = m.y + (m === q ? d : -d); if (y < 4 || y + m.d.h > this.H - 4 || P.some(o => o !== m && m.x < o.x + o.d.w + 6 && m.x + m.d.w + 6 > o.x && y < o.y + o.d.h + 6 && y + m.d.h + 6 > o.y)) continue; m.y = y; ok.add(p); ok.add(q);
       }
-      return best.d;
     }
     /* 自动电路图的直角走线：列出若干候选路线，选穿过器材最少、与其他导线重叠最少、最短的一条 */
     route(a, b) {
@@ -1087,8 +1179,8 @@ summary{padding:9px 14px}.tree a{padding:10px 14px 10px 34px}.tree h2{padding:10
       return Lab.drawDiagram(this.ad, s, this.sel && this.sel.q && this.sel.q.id);
     }
     drawWires() {
-      let s = '', f = '';
-      this.sim.wires.forEach((w, i) => { const d = this.path(this.pos(w.a), this.pos(w.b), i), on = this.sel && this.sel.w === w; s += `<g data-w="${i}" class="wire ${on ? 'on' : ''}"><path d="${d}" stroke="transparent" stroke-width="18"/><path d="${d}" stroke="#0007" stroke-width="6" transform="translate(1.5 3)"/><path d="${d}" stroke="${w.c}" stroke-width="4.6"/></g>`; f += `<path d="${d}"/>`; });
+      let s = '', f = ''; const tint = this.tints(), rt = this.lay(tint);
+      this.sim.wires.forEach((w, i) => { const d = Lab.wirePath(rt.get(w).pts), on = this.sel && this.sel.w === w; s += `<g data-w="${i}" class="wire ${on ? 'on' : ''}"><path d="${d}" stroke="transparent" stroke-width="18"/><path d="${d}" stroke="#0003" stroke-width="5" transform="translate(1.5 2.5)"/><path d="${d}" stroke="${tint(w).c}" stroke-width="4.6"/></g>`; f += `<path d="${d}"/>`; });
       this.gw.innerHTML = s; this.gf.innerHTML = this.flow ? f : ''; this.fo = this.sim.wires.map((_, i) => (this.fo || [])[i] || 0);
     }
     paint(dt) {
@@ -1118,11 +1210,12 @@ summary{padding:9px 14px}.tree a{padding:10px 14px 10px 34px}.tree h2{padding:10
     }
     /* 判断手指按到了什么：手指比鼠标粗，接线柱和滑片、旋钮按最近的算 */
     aim(el, cx, cy) {
-      const pg = el.closest('.part'); let c = el.closest('[data-drag]'), a = el.closest('[data-act]'); const t = this.near(cx, cy, c || a ? 13 : 24);
-      /* 画面缩小后滑片会贴近接线柱，两个都够得着时取离触点近的 */
-      const r = (c || a) && (c || a).getBoundingClientRect(), [i, j] = t ? t.split('.') : [], q = t && this.sim.get(i), k = q && q.d.terms.find(z => z[0] === j), s = this.svg.getBoundingClientRect(), f = s.width / this.W;
-      if (t && (!r || Math.hypot(s.left + (q.x + k[1]) * f - cx, s.top + (q.y + k[2]) * f - cy) < Math.abs(r.left + r.width / 2 - cx))) return { t };
-      if (pg && !c && !a) { let bd = 14; pg.querySelectorAll('[data-drag],[data-act]').forEach(z => { const r = z.getBoundingClientRect(), d = Math.hypot(Math.max(r.left - cx, 0, cx - r.right), Math.max(r.top - cy, 0, cy - r.bottom)); if (d < bd) { bd = d; c = z.closest('[data-drag]'); a = z.closest('[data-act]'); } }); }
+      const pg = el.closest('.part'); let c = el.closest('[data-drag]'), a = el.closest('[data-act]'), hit = c || a;
+      if (pg && !hit) { let bd = 14; pg.querySelectorAll('[data-drag],[data-act]').forEach(z => { const r = z.getBoundingClientRect(), d = Math.hypot(Math.max(r.left - cx, 0, cx - r.right), Math.max(r.top - cy, 0, cy - r.bottom)); if (d < bd) { bd = d; hit = z; c = z.closest('[data-drag]'); a = z.closest('[data-act]'); } }); }
+      /* 画面缩小后开关、滑片会贴近接线柱，两个都够得着时取离触点近的 */
+      const t = this.near(cx, cy, 24); if (!t) return { pg, c, a }; if (!hit) return { t };
+      const [n, k] = t.split('.'), q = this.sim.get(n), z = q.d.terms.find(z => z[0] === k), s = this.svg.getBoundingClientRect(), f = s.width / this.W, r = hit.getBoundingClientRect();
+      if (Math.hypot(s.left + (q.x + z[1]) * f - cx, s.top + (q.y + z[2]) * f - cy) < Math.min(13, Math.abs(r.left + r.width / 2 - cx))) return { t };
       return { pg, c, a };
     }
     start(t) { this.from = t; if (!t) this.ghost.removeAttribute('d'); this.gt.querySelectorAll('.from').forEach(n => n.classList.remove('from')); const n = t && this.gt.querySelector(`[data-t="${t}"]`); if (n) n.classList.add('from'); }
@@ -1153,15 +1246,17 @@ summary{padding:9px 14px}.tree a{padding:10px 14px 10px 34px}.tree h2{padding:10
       const d = this.d; if (!d || d.m === 'wire' || d.m === 'blank') { if (d && Math.hypot(x - d.x, y - d.y) > 12 * Math.max(1, k * .8)) d.moved = 1; return; }
       const dx = x - d.x, dy = y - d.y; if (!d.moved && Math.hypot(dx, dy) < (d.touch ? 7 * k : 5)) return; d.moved = 1;
       if (d.m === 'ctl') { d.dx = dx; d.dy = dy; d.q.d.drag(d.q, x - d.q.x, y - d.q.y, d.k, d); this.syncInsp(); }
-      else { d.q.x = Math.round(Math.max(-10, Math.min(this.W - d.q.d.w + 10, d.ox + dx)) / 5) * 5; d.q.y = Math.round(Math.max(0, Math.min(this.H - d.q.d.h, d.oy + dy)) / 5) * 5; this.place(); }
+      else { d.q.x = Math.round(Math.max(-10, Math.min(this.W - d.q.d.w + 10, d.ox + dx)) / 5) * 5; d.q.y = Math.round(Math.max(0, Math.min(this.H - d.q.d.h, d.oy + dy)) / 5) * 5; this.snapTo(d.q); this.place(); }
     }
     up(e) {
       if (!e.isPrimary) return; const d = this.d; this.d = null; if (!d) return;
       if (d.m === 'blank') { if (!d.moved) { this.start(null); if (this.sel) { this.sel = null; this.place(); this.inspect(); } } return; }
       if (d.m === 'wire') { if (d.moved) { const r = document.elementFromPoint(e.clientX, e.clientY), n = r && r.closest && r.closest('.term'), t = d.touch ? this.near(e.clientX, e.clientY, 30, this.from) : n && this.svg.contains(n) && n.dataset.t; if (t && t !== this.from) this.join(this.from, t); this.start(null); } return; }
-      if (d.moved) { this.undo.push(d.before); return; }
+      if (d.moved) { this.undo.push(d.before); if (d.m === 'move') { for (const w of this.sim.wires) if ([w.a, w.b].some(t => t.split('.')[0] === d.q.id)) this.rt.delete(w); this.drawWires(); } return; }
       if (d.a) { this.undo.push(d.before); d.q.d.act(d.q, d.a); this.sim.idx = null; this.syncInsp(); }
     }
+    /* 拖动时，和所连器材差一点就对齐的，自动吸附成一条直线 */
+    snapTo(q) { for (const w of this.sim.wires) { const m = w.a.split('.')[0] === q.id ? [w.a, w.b] : w.b.split('.')[0] === q.id ? [w.b, w.a] : null; if (!m || m[1].split('.')[0] === q.id) continue; const a = this.pos(m[0]), b = this.pos(m[1]); if (a[2] && b[2] && Math.abs(a[1] - b[1]) < 9) { q.y += b[1] - a[1]; return; } if (a[3] && b[3] && Math.abs(a[0] - b[0]) < 9) { q.x += b[0] - a[0]; return; } } }
     join(a, b) { this.push(); this.link(a, b); this.ghost.removeAttribute('d'); this.sim.idx = null; this.drawWires(); }
     key(e) {
       if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); this.del(); }
@@ -1256,10 +1351,10 @@ summary{padding:9px 14px}.tree a{padding:10px 14px 10px 34px}.tree h2{padding:10
       id: 'series-parallel', st: '初中', ch: '电流和电路', t: '连接串联电路和并联电路', tools: '干电池、开关、小灯泡',
       goal: '学会连接两种基本电路，认识开关在不同位置的作用。',
       why: '串联电路只有一条电流路径，各用电器互相影响。并联电路有干路和支路，各支路独立工作。',
-      steps: ['闭合开关，观察两只灯泡的亮度。', '串联：点选一只灯泡，按“删除选中”模拟取下，另一只也熄灭。按“撤销”复原。', '切换到并联，分别闭合干路开关 S 和支路开关 S1、S2。', '点“拆线自己接”，照着电路图重新连接，再点“检查接线”。'],
+      steps: ['闭合开关，观察两只灯泡的亮度。', '串联：点选一只灯泡，按工具栏的“删除”模拟取下，另一只也熄灭。按“撤销”复原。', '切换到并联，分别闭合干路开关 S 和支路开关 S1、S2。', '点“自己接线”，照着电路图重新连接，再点“检查接线”。'],
       vs: [
         { n: '串联', parts: [['cell', 'e', 90, 80, { n: 2 }], ['sw', 'k', 420, 85], ['lamp', 'l1', 760, 200, { label: 'L1' }], ['lamp', 'l2', 420, 340, { label: 'L2' }]], wires: ['e.+ k.a', 'k.b l1.b', 'l1.a l2.b', 'l2.a e.-'] },
-        { n: '并联', parts: [['cell', 'e', 90, 80, { n: 2, e: 1.35 }], ['sw', 'k', 420, 85], ['sw', 'k1', 560, 260, { on: true }], ['lamp', 'l1', 860, 210, { label: 'L1' }], ['sw', 'k2', 560, 440, { on: true }], ['lamp', 'l2', 860, 390, { label: 'L2' }]], wires: ['e.+ k.a', 'k.b k1.a', 'k.b k2.a', 'k1.b l1.a', 'k2.b l2.a', 'l1.b l2.b', 'l2.b e.-'] }],
+        { n: '并联', parts: [['cell', 'e', 90, 80, { n: 2, e: 1.35 }], ['sw', 'k', 420, 85], ['sw', 'k1', 600, 260, { on: true }], ['lamp', 'l1', 860, 210, { label: 'L1' }], ['sw', 'k2', 600, 440, { on: true }], ['lamp', 'l2', 860, 390, { label: 'L2' }]], wires: ['e.+ k.a', 'k.b k1.a', 'k.b k2.a', 'k1.b l1.a', 'k2.b l2.a', 'l1.b l2.b', 'l2.b e.-'] }],
       table: [['v', '电路', c => c.get('k1') ? '并联' : '串联'], ['a', 'L1', c => c.get('l1') && c.get('l1').d.glow(c.get('l1')) > .05 ? '亮' : '灭'], ['b', 'L2', c => c.get('l2') && c.get('l2').d.glow(c.get('l2')) > .05 ? '亮' : '灭'], ['P', '两灯总功率/W', c => ['l1', 'l2'].reduce((s, i) => s + (c.get(i) ? c.get(i).s.pw || 0 : 0), 0)]],
       sum: () => '串联时两灯同时亮、同时灭，开关位置不影响控制作用。并联时干路开关控制整个电路，支路开关只控制本支路。',
       note: ['连接电路前开关必须断开。并联电路可以先接好一条支路，再把另一条支路并上去。'],
@@ -2374,7 +2469,7 @@ summary{padding:9px 14px}.tree a{padding:10px 14px 10px 34px}.tree h2{padding:10
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>
-/* 页面：实验目录、实验页、自由实验台、仪器图鉴、读数练习 */
+/* 页面：首页、实验目录、实验页、自由实验台、仪器图鉴、读数练习 */
 (function () {
   const { EXPS, DEFS, Sim, Bench, Scene, util, esc, compare, F, fit, ic, tool, wide } = Lab, $ = (s, r = document) => r.querySelector(s), app = $('#app');
   const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem('dxlab-' + k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('dxlab-' + k, JSON.stringify(v)); } catch (e) { } } };
@@ -2418,20 +2513,48 @@ summary{padding:9px 14px}.tree a{padding:10px 14px 10px 34px}.tree h2{padding:10
 
   const ICONS = {}; Lab.icon = t => ICONS[t] || (ICONS[t] = partSvg(posed(t, t === 'sw' ? { on: false } : {}), 12));
 
-  /* ---------- 实验目录：宽屏常驻左侧，手机上是抽屉，也是手机的首页 ---------- */
-  const navEl = $('#nav'), B = document.body, shown = new Set(['初中' + ORDER[0]]); let flt = store.get('flt', 'all'), kw = '';
+  /* ---------- 实验目录：宽屏常驻左侧，手机上是抽屉 ---------- */
+  const navEl = $('#nav'), B = document.body, shown = new Set(); let flt = store.get('flt', 'all'), kw = '';
   const MARK = '<svg class="ok" viewBox="0 0 12 12" role="img" aria-label="已完成"><path d="M2 6.500l2.600 2.600L10 3.500"/></svg>';
   function count() { $('.cnt').textContent = `已完成 ${EXPS.filter(e => done[e.id]).length} / ${EXPS.length}`; }
+  const picked = () => list.filter(e => (flt === 'all' || flt === e.st || flt === 'must' && e.must || flt === 'todo' && !done[e.id]) && (!kw || (e.t + e.tools + e.ch + e.goal).toLowerCase().includes(kw.toLowerCase())));
+  const FIND = () => `<input type="search" placeholder="查找实验或仪器" aria-label="查找实验或仪器" value="${esc(kw)}"><select aria-label="筛选实验">${[['all', '全部'], ['初中', '初中'], ['高中', '高中'], ['must', '必做'], ['todo', '未完成']].map(([k, n]) => `<option value="${k}"${flt === k ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
+  const finder = (box, draw) => { box.innerHTML = FIND(); $('input', box).oninput = e => { kw = e.target.value.trim(); draw(); }; $('select', box).onchange = e => { flt = e.target.value; store.set('flt', flt); draw(); }; };
   function tree() {
-    const L = list.filter(e => (flt === 'all' || flt === e.st || flt === 'must' && e.must || flt === 'todo' && !done[e.id]) && (!kw || (e.t + e.tools + e.ch + e.goal).toLowerCase().includes(kw.toLowerCase()))), all = !!kw || flt === 'must' || flt === 'todo';
+    const L = picked(), all = !!kw || flt === 'must' || flt === 'todo';
     let h = ''; for (const st of ['初中', '高中']) { const S = L.filter(e => e.st === st); if (!S.length) continue; h += `<h2>${st}</h2>`; for (const ch of ORDER) { const C = S.filter(e => e.ch === ch); if (C.length) h += `<details data-ch="${st + ch}"${all || shown.has(st + ch) ? ' open' : ''}><summary>${ch}<small>${C.length}</small></summary>${C.map(e => `<a href="#${e.id}"${e.id === cid ? ' aria-current="page"' : ''}><span>${e.t}${e.must ? '<em>必做</em>' : ''}</span>${done[e.id] ? MARK : ''}</a>`).join('')}</details>`; } }
     $('.tree').innerHTML = h || '<p class="none">没有匹配的实验，换个词试试。</p>'; count();
   }
-  navEl.innerHTML = `<div class="find"><input type="search" id="kw" placeholder="查找实验或仪器" aria-label="查找实验或仪器"><select id="flt" aria-label="筛选实验">${[['all', '全部'], ['初中', '初中'], ['高中', '高中'], ['must', '必做'], ['todo', '未完成']].map(([k, n]) => `<option value="${k}"${flt === k ? ' selected' : ''}>${n}</option>`).join('')}</select></div><div class="tree"></div>`;
-  $('#kw').oninput = e => { kw = e.target.value.trim(); tree(); }; $('#flt').onchange = e => { flt = e.target.value; store.set('flt', flt); tree(); };
+  navEl.innerHTML = '<div class="find"></div><div class="tree"></div>';
   navEl.addEventListener('toggle', e => { const c = e.target.dataset.ch; if (!c || kw || flt === 'must' || flt === 'todo') return; if (e.target.open) shown.add(c); else shown.delete(c); }, true);
   const drawer = o => { B.classList.toggle('open', o); $('.mn').setAttribute('aria-expanded', o); };
   $('.mn').onclick = () => drawer(!B.classList.contains('open')); $('.shade').onclick = () => drawer(false); addEventListener('keydown', e => { if (e.key === 'Escape') drawer(false); });
+
+  /* ---------- 首页：全部实验按章节列出，指到哪个就在旁边显示它的电路图 ---------- */
+  const PV = {};
+  /* 一个实验的预览图：接线实验用标准电路图，情景实验画一帧画面 */
+  function preview(e) {
+    if (PV[e.id]) return PV[e.id]; const d = document.createElement('div');
+    if (e.kind) { d.className = 'sc1'; d.innerHTML = '<canvas width="960" height="500"></canvas>'; const s = Object.assign({}, e.scene.s, { t: .8 }), g = d.firstChild.getContext('2d'); if (e.scene.init) e.scene.init(s); if (e.id === 'rail') s.on = true; g.lineCap = g.lineJoin = 'round'; for (let i = 0; i < 24; i++) { g.clearRect(0, 0, 960, 500); s.t += .016; e.scene.draw(g, s, .016); } }
+    else { d.className = 'dv'; const v = (e.vs || [e])[0], s = new Sim(); for (const p of v.parts) s.add(...p); for (const w of v.wires) s.wire(...w.split(' ')); s.build(); d.innerHTML = Lab.drawDiagram(Lab.diagramOf(e.id, 0), s); }
+    return PV[e.id] = d;
+  }
+  function home() {
+    const last = EXPS.find(e => e.id === store.get('last', '')), sets = e => (e.vs || [0]).reduce((n, v, i) => n + store.get('d-' + e.id + (e.vs && e.vs[i].table ? '-' + i : ''), []).length, 0);
+    app.innerHTML = `<div class="home"><div class="toc"><div class="find"></div><div class="lst"></div></div><aside><section class="pv"></section><nav class="ent">${[['bench', 'lamp', '自由实验台', '自己选器材，搭任意电路'], ['tools', 'mm', '仪器图鉴', '44 种仪器的用途和用法'], ['reading', 'am', '读数练习', '电表、电阻箱、卡尺、测微器']].map(([h, p, t, s]) => `<a href="#${h}">${Lab.icon(p)}<span><b>${t}</b><small>${s}</small></span></a>`).join('')}</nav></aside></div>`;
+    const pv = $('.pv'), roomy = () => matchMedia('(min-width:700px)').matches; let on = null, tm = 0;
+    const show = e => { if (!e || e === on) return; on = e; const go = e === last, n = go ? sets(e) : 0; pv.innerHTML = `<h2><small>${go ? '上次做到' : e.st + '　' + e.ch}</small>${e.t}</h2><div class="pic"></div><p>${nb(e.goal)}</p><p class="tl2">${e.vs ? '包含：' + e.vs.map(v => v.n).join('、') + '<br>' : ''}器材：${e.tools}</p><a class="btn" href="#${e.id}">${go ? '继续做' : '开始实验'}</a>${n ? `<span class="had">已记录 ${n} 组数据</span>` : ''}`; $('.pic', pv).append(preview(e)); };
+    const draw = () => {
+      const L = picked(), open = !!kw || flt === 'must' || flt === 'todo'; let h = '';
+      for (const st of ['初中', '高中']) { const S = L.filter(e => e.st === st); if (!S.length) continue; h += `<h2>${st}<small>${S.length} 个实验</small></h2>`; for (const ch of ORDER) { const C = S.filter(e => e.ch === ch); if (C.length) h += `<section class="ch${open || shown.has(st + ch) || last && last.st === st && last.ch === ch ? ' open' : ''}" data-ch="${st + ch}"><h3><button aria-expanded="false">${ch}<small>${C.length}</small></button></h3><div>${C.map(e => `<a href="#${e.id}" data-e="${e.id}"><span>${e.t}${e.must ? '<em>必做</em>' : ''}</span>${done[e.id] ? MARK : ''}</a>`).join('')}</div></section>`; } }
+      $('.lst').innerHTML = h || '<p class="none">没有匹配的实验，换个词试试。</p>'; fold();
+    };
+    const fold = () => document.querySelectorAll('.ch').forEach(c => $('button', c).setAttribute('aria-expanded', roomy() || c.classList.contains('open')));
+    finder($('.home .find'), draw); draw(); show(last || list[0]); count();
+    $('.lst').onclick = e => { const b = e.target.closest('h3 button'); if (!b || roomy()) return; const c = b.closest('.ch'), o = c.classList.toggle('open'); if (o) shown.add(c.dataset.ch); else shown.delete(c.dataset.ch); fold(); };
+    /* 稍停一下再换预览，免得鼠标划过时闪来闪去 */
+    const at = e => { const a = e.target.closest('[data-e]'); clearTimeout(tm); if (a) tm = setTimeout(() => show(EXPS.find(x => x.id === a.dataset.e)), e.type === 'focusin' ? 0 : 90); }; let was = null; $('.lst').addEventListener('pointermove', e => { /* 页面刚打开时鼠标恰好停在列表上不算 */ const a = e.target.closest('[data-e]'); if (e.pointerType === 'mouse' && (e.movementX || e.movementY) && a !== was) { was = a; at(e); } }); $('.lst').addEventListener('focusin', at); onresize = fold; live.push({ destroy() { clearTimeout(tm); } });
+  }
 
   /* ---------- 双栏：窄屏上半是实验台，下半用标签切换；宽屏各块同时显示 ---------- */
   const TABS = { prop: '参数', step: '步骤', dia: '电路图', data: '数据', why: '原理', quiz: '习题', tray: '器材' };
@@ -2544,13 +2667,14 @@ summary{padding:9px 14px}.tree a{padding:10px 14px 10px 34px}.tree h2{padding:10
   }
 
   /* ---------- 路由 ---------- */
-  let at = null; var cid = '';
+  let at = null, homeY = 0; var cid = '';
   function go(to) {
+    if (B.className.includes('pg-home')) homeY = app.scrollTop;
     live.forEach(x => x.destroy()); live = []; Lab.full = Lab.native = false; document.documentElement.classList.remove('lock'); if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); onresize = null; drawer(false);
-    const h = at = to, page = { bench: free, tools, reading }[h], e = page ? null : EXPS.find(x => x.id === h) || (wide() ? EXPS.find(x => x.id === store.get('last', '')) || list[0] : null);
-    if (e) { store.set('last', e.id); shown.add(e.st + e.ch); } cid = e ? e.id : ''; B.className = page ? 'pg-' + h : e ? 'pg-exp' : 'pg-dir'; tree(); app.innerHTML = ''; $('.here').textContent = e ? e.t : { bench: '自由实验台', tools: '仪器图鉴', reading: '读数练习' }[h] || '电学实验室';
-    if (page) page(); else if (e) exp(e); const c = $('.tree [aria-current]'); if (c && navEl.offsetParent) { const r = c.getBoundingClientRect(), n = navEl.getBoundingClientRect(); if (r.top < n.top || r.bottom > n.bottom) c.scrollIntoView({ block: 'center' }); }
-    document.querySelectorAll('.top nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + (page ? h : 'home'))); document.title = (e ? e.t + ' - ' : page ? $('.here').textContent + ' - ' : '') + '电学实验室'; app.scrollTop = 0;
+    const h = at = to, page = { home, bench: free, tools, reading }[h] || (h === 'exp' || EXPS.some(x => x.id === h) ? null : home), e = page ? null : EXPS.find(x => x.id === h) || EXPS.find(x => x.id === store.get('last', '')) || list[0]; kw = '';
+    if (e) { store.set('last', e.id); shown.add(e.st + e.ch); } cid = e ? e.id : ''; B.className = e ? 'pg-exp' : page === home ? 'pg-home' : 'pg-' + h; finder($('.find', navEl), tree); tree(); app.innerHTML = ''; $('.here').textContent = e ? e.t : { bench: '自由实验台', tools: '仪器图鉴', reading: '读数练习' }[h] || '电学实验室';
+    if (page) page(); else exp(e); const c = $('.tree [aria-current]'); if (c && navEl.offsetParent) { const r = c.getBoundingClientRect(), n = navEl.getBoundingClientRect(); if (r.top < n.top || r.bottom > n.bottom) c.scrollIntoView({ block: 'center' }); }
+    document.querySelectorAll('.top nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + (e ? 'exp' : page === home ? 'home' : h))); document.title = (e ? e.t + ' - ' : page === home ? '' : $('.here').textContent + ' - ') + '电学实验室'; app.scrollTop = page === home ? homeY : 0; /* 回到首页时停在原来的位置 */
   }
   $('#defs').innerHTML = Lab.svgDefs; 
   /* 页内跳转自己处理：有些手机浏览器打开本地文件时，点 # 链接不会触发跳转事件 */

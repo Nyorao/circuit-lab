@@ -88,7 +88,7 @@
       this.sim = new Sim(); this.sim.speed = c.speed || 1;
       for (const [t, id, x, y, p] of c.parts) this.sim.add(t, id, x, y, p);
       if (wired) (c.wires || []).forEach((w, i) => this.link(...w.split(' ')));
-      this.sel = null; this.rebuild(); this.inspect();
+      this.align(); this.sel = null; this.rebuild(); this.inspect();
     }
     link(a, b, c) {
       const red = t => { const q = this.sim.get(t.split('.')[0]); const d = q && q.d.terms.find(k => k[0] === t.split('.')[1]); if (!d) throw new Error('没有接线柱 ' + t); return d[5]; };
@@ -132,23 +132,31 @@
     }
     place() { for (const q of this.sim.parts) { const n = this.nodes.get(q.id), t = `translate(${q.x} ${q.y})`; n.g.setAttribute('transform', t); n.t.setAttribute('transform', t); n.g.classList.toggle('sel', !!(this.sel && this.sel.q === q)); } this.drawWires(); }
     pos(t) { const [i, k] = t.split('.'), q = this.sim.get(i), d = q.d.terms.find(z => z[0] === k); return [q.x + d[1], q.y + d[2], d[3], d[4]]; }
-    /* 实物导线：先试直接连，如果压到表盘或器材，就从旁边绕过去 */
-    path(a, b, i) {
-      const k = Math.max(24, Math.min(95, Math.hypot(a[0] - b[0], a[1] - b[1]) * .38)) + i % 4 * 5, P = [];
-      const obs = this.sim.parts.map(q => /^(am|vm|galv|head|mm|dmm|sensor|scope|kwh|psu)$/.test(q.type) ? [q.x + 4, q.y + 4, q.x + q.d.w - 4, q.y + q.d.h - (q.type === 'mm' ? 34 : 40), 9] : [q.x + 10, q.y + 8, q.x + q.d.w - 10, q.y + q.d.h - 8, 3.4]);
-      const cub = (p, c1, c2, q) => { const o = []; for (let t = 1; t <= 14; t++) { const u = t / 14, v = 1 - u; o.push([v * v * v * p[0] + 3 * v * v * u * c1[0] + 3 * v * u * u * c2[0] + u * u * u * q[0], v * v * v * p[1] + 3 * v * v * u * c1[1] + 3 * v * u * u * c2[1] + u * u * u * q[1]]); } return o; };
-      const mk2 = via => {
-        const n = via.length, pts = [a, ...via, b]; let d = `M${a[0]} ${a[1]}`, s = 0, len = 0, last = a, pd = null; const hit = new Set();
-        const tan = j => { if (j === 0) return [a[2] * k, a[3] * k]; if (j === n + 1) return [-b[2] * k, -b[3] * k]; const u = pts[j + 1][0] - pts[j - 1][0], v = pts[j + 1][1] - pts[j - 1][1], L = Math.hypot(u, v) || 1, m = Math.min(80, .4 * Math.hypot(pts[j + 1][0] - pts[j][0], pts[j + 1][1] - pts[j][1]), .4 * Math.hypot(pts[j - 1][0] - pts[j][0], pts[j - 1][1] - pts[j][1]) + 14); return [u / L * m, v / L * m]; };
-        for (let j = 0; j <= n; j++) { const p = pts[j], q = pts[j + 1], t1 = tan(j), t2 = tan(j + 1), c1 = [p[0] + t1[0], p[1] + t1[1]], c2 = [q[0] - t2[0], q[1] - t2[1]]; d += `C${c1.map(z => z.toFixed(1)).join(' ')} ${c2.map(z => z.toFixed(1)).join(' ')} ${q[0].toFixed(1)} ${q[1].toFixed(1)}`; for (const z of cub(p, c1, c2, q)) { const ex = z[0] - last[0], ey = z[1] - last[1], el = Math.hypot(ex, ey) || 1; if (pd && (ex * pd[0] + ey * pd[1]) / el < .55) s += 7; pd = [ex / el, ey / el]; len += el; last = z; const nr = Math.min(Math.hypot(z[0] - a[0], z[1] - a[1]), Math.hypot(z[0] - b[0], z[1] - b[1])) < 46; obs.forEach((o, m) => { if (!(nr && o[4] < 9) && z[0] > o[0] && z[0] < o[2] && z[1] > o[1] && z[1] < o[3]) { s += o[4]; hit.add(m); } }); if (z[0] < 4 || z[0] > this.W - 4 || z[1] < 4 || z[1] > this.H - 4) s += 6; } }
-        return { d, s: s + len * .012 + n * 5, hit };
-      };
-      let best = mk2([]); if (best.hit.size) {
-        const sides = m => { const o = obs[m], y = (o[1] + o[3]) / 2, e = 20 + i % 3 * 7; return [[o[0] - e, y], [o[2] + e, y]]; };
-        const own = [a, b].map(t => this.sim.parts.findIndex(q => t[0] >= q.x && t[0] <= q.x + q.d.w && t[1] >= q.y && t[1] <= q.y + q.d.h)).filter(m => m >= 0), cand = [...new Set([...best.hit, ...own])];
-        for (const m of cand) for (const v of sides(m)) { const c = mk2([v]); if (c.s < best.s) best = c; for (const m2 of new Set([...c.hit, ...own])) if (m2 !== m) for (const v2 of sides(m2)) for (const vv of [[v, v2], [v2, v]]) { const c2 = mk2(vv); if (c2.s < best.s) best = c2; } }
+    /* 各接点的颜色：同一个接点上的导线同色。正极红、负极黑；家庭电路按火线红、零线蓝、地线绿 */
+    tints() {
+      const par = {}, f = k => { if (!(k in par)) par[k] = k; while (par[k] !== k) k = par[k]; return k; }; for (const w of this.sim.wires) par[f(w.a)] = f(w.b);
+      const c = {}, set = (t, v) => { if (t in par && !c[f(t)]) c[f(t)] = v; }, P = this.sim.parts, HOME = { L: 0, L1: 0, L2: 0, N: 2, N1: 2, N2: 2, E: 4 };
+      for (const q of P) if (['mains', 'rcd', 'kwh', 'appl'].includes(q.type)) for (const t of q.d.terms) if (t[0] in HOME) set(q.id + '.' + t[0], COL[HOME[t[0]]]);
+      /* 几个电源串联时，中间的接点既接正极又接负极，不算正负极 */
+      const S = P.filter(q => ['cell', 'psu', 'fruit'].includes(q.type)), neg = new Set(S.map(q => f(q.id + '.-'))), pos = new Set(S.map(q => f(q.id + '.+'))); for (const q of S) { if (!neg.has(f(q.id + '.+'))) set(q.id + '.+', COL[0]); if (!pos.has(f(q.id + '.-'))) set(q.id + '.-', COL[3]); }
+      /* 其余接点轮流用蓝、黄、绿；家庭电路避开蓝和绿，免得和零线、地线混淆 */
+      const more = P.some(q => q.type === 'mains') ? [COL[1], '#a3582a', '#8a63c4'] : [COL[2], COL[1], COL[4]]; let n = 0; for (const w of this.sim.wires) { const k = f(w.a); if (!c[k]) c[k] = more[n++ % 3]; } return w => ({ net: f(w.a), c: c[f(w.a)] });
+    }
+    /* 算出每根导线的走线。位置没变、也没被器材压住的沿用原来的，拖动时只重算受影响的几根 */
+    lay(tint) {
+      const P = this.sim.parts, at = new Map(P.map((q, i) => [q.id, i])), old = this.rt || new Map(), rt = new Map(), jobs = this.sim.wires.map(w => {
+        const a = this.pos(w.a), b = this.pos(w.b), qa = at.get(w.a.split('.')[0]), qb = at.get(w.b.split('.')[0]), k = a + '|' + b, o = old.get(w);
+        const j = { a, b, qa, qb, k, net: tint(w).net, pts: o && o.k === k && !Lab.wireHits(o.pts, P, [qa, qb]) ? o.pts : null }; rt.set(w, j); return j;
+      });
+      Lab.wirePlan(P, jobs, this.W, this.H, !!(this.d && this.d.m === 'move')); this.rt = rt; return rt;
+    }
+    /* 载入实验时把首尾相接的器材对齐，导线就能拉直 */
+    align() {
+      const ok = new Set(), P = this.sim.parts, side = t => this.pos(t);
+      for (const w of this.sim.wires) {
+        const a = side(w.a), b = side(w.b), p = this.sim.get(w.a.split('.')[0]), q = this.sim.get(w.b.split('.')[0]); if (p === q || !a[2] || a[2] !== -b[2] || (b[0] - a[0]) * a[2] <= 0) continue; const d = a[1] - b[1]; if (!d || Math.abs(d) > 30) { if (!d) { ok.add(p); ok.add(q); } continue; }
+        const m = !ok.has(q) ? q : !ok.has(p) ? p : null; if (!m) continue; const y = m.y + (m === q ? d : -d); if (y < 4 || y + m.d.h > this.H - 4 || P.some(o => o !== m && m.x < o.x + o.d.w + 6 && m.x + m.d.w + 6 > o.x && y < o.y + o.d.h + 6 && y + m.d.h + 6 > o.y)) continue; m.y = y; ok.add(p); ok.add(q);
       }
-      return best.d;
     }
     /* 自动电路图的直角走线：列出若干候选路线，选穿过器材最少、与其他导线重叠最少、最短的一条 */
     route(a, b) {
@@ -180,8 +188,8 @@
       return Lab.drawDiagram(this.ad, s, this.sel && this.sel.q && this.sel.q.id);
     }
     drawWires() {
-      let s = '', f = '';
-      this.sim.wires.forEach((w, i) => { const d = this.path(this.pos(w.a), this.pos(w.b), i), on = this.sel && this.sel.w === w; s += `<g data-w="${i}" class="wire ${on ? 'on' : ''}"><path d="${d}" stroke="transparent" stroke-width="18"/><path d="${d}" stroke="#0007" stroke-width="6" transform="translate(1.5 3)"/><path d="${d}" stroke="${w.c}" stroke-width="4.6"/></g>`; f += `<path d="${d}"/>`; });
+      let s = '', f = ''; const tint = this.tints(), rt = this.lay(tint);
+      this.sim.wires.forEach((w, i) => { const d = Lab.wirePath(rt.get(w).pts), on = this.sel && this.sel.w === w; s += `<g data-w="${i}" class="wire ${on ? 'on' : ''}"><path d="${d}" stroke="transparent" stroke-width="18"/><path d="${d}" stroke="#0003" stroke-width="5" transform="translate(1.5 2.5)"/><path d="${d}" stroke="${tint(w).c}" stroke-width="4.6"/></g>`; f += `<path d="${d}"/>`; });
       this.gw.innerHTML = s; this.gf.innerHTML = this.flow ? f : ''; this.fo = this.sim.wires.map((_, i) => (this.fo || [])[i] || 0);
     }
     paint(dt) {
@@ -211,11 +219,12 @@
     }
     /* 判断手指按到了什么：手指比鼠标粗，接线柱和滑片、旋钮按最近的算 */
     aim(el, cx, cy) {
-      const pg = el.closest('.part'); let c = el.closest('[data-drag]'), a = el.closest('[data-act]'); const t = this.near(cx, cy, c || a ? 13 : 24);
-      /* 画面缩小后滑片会贴近接线柱，两个都够得着时取离触点近的 */
-      const r = (c || a) && (c || a).getBoundingClientRect(), [i, j] = t ? t.split('.') : [], q = t && this.sim.get(i), k = q && q.d.terms.find(z => z[0] === j), s = this.svg.getBoundingClientRect(), f = s.width / this.W;
-      if (t && (!r || Math.hypot(s.left + (q.x + k[1]) * f - cx, s.top + (q.y + k[2]) * f - cy) < Math.abs(r.left + r.width / 2 - cx))) return { t };
-      if (pg && !c && !a) { let bd = 14; pg.querySelectorAll('[data-drag],[data-act]').forEach(z => { const r = z.getBoundingClientRect(), d = Math.hypot(Math.max(r.left - cx, 0, cx - r.right), Math.max(r.top - cy, 0, cy - r.bottom)); if (d < bd) { bd = d; c = z.closest('[data-drag]'); a = z.closest('[data-act]'); } }); }
+      const pg = el.closest('.part'); let c = el.closest('[data-drag]'), a = el.closest('[data-act]'), hit = c || a;
+      if (pg && !hit) { let bd = 14; pg.querySelectorAll('[data-drag],[data-act]').forEach(z => { const r = z.getBoundingClientRect(), d = Math.hypot(Math.max(r.left - cx, 0, cx - r.right), Math.max(r.top - cy, 0, cy - r.bottom)); if (d < bd) { bd = d; hit = z; c = z.closest('[data-drag]'); a = z.closest('[data-act]'); } }); }
+      /* 画面缩小后开关、滑片会贴近接线柱，两个都够得着时取离触点近的 */
+      const t = this.near(cx, cy, 24); if (!t) return { pg, c, a }; if (!hit) return { t };
+      const [n, k] = t.split('.'), q = this.sim.get(n), z = q.d.terms.find(z => z[0] === k), s = this.svg.getBoundingClientRect(), f = s.width / this.W, r = hit.getBoundingClientRect();
+      if (Math.hypot(s.left + (q.x + z[1]) * f - cx, s.top + (q.y + z[2]) * f - cy) < Math.min(13, Math.abs(r.left + r.width / 2 - cx))) return { t };
       return { pg, c, a };
     }
     start(t) { this.from = t; if (!t) this.ghost.removeAttribute('d'); this.gt.querySelectorAll('.from').forEach(n => n.classList.remove('from')); const n = t && this.gt.querySelector(`[data-t="${t}"]`); if (n) n.classList.add('from'); }
@@ -246,15 +255,17 @@
       const d = this.d; if (!d || d.m === 'wire' || d.m === 'blank') { if (d && Math.hypot(x - d.x, y - d.y) > 12 * Math.max(1, k * .8)) d.moved = 1; return; }
       const dx = x - d.x, dy = y - d.y; if (!d.moved && Math.hypot(dx, dy) < (d.touch ? 7 * k : 5)) return; d.moved = 1;
       if (d.m === 'ctl') { d.dx = dx; d.dy = dy; d.q.d.drag(d.q, x - d.q.x, y - d.q.y, d.k, d); this.syncInsp(); }
-      else { d.q.x = Math.round(Math.max(-10, Math.min(this.W - d.q.d.w + 10, d.ox + dx)) / 5) * 5; d.q.y = Math.round(Math.max(0, Math.min(this.H - d.q.d.h, d.oy + dy)) / 5) * 5; this.place(); }
+      else { d.q.x = Math.round(Math.max(-10, Math.min(this.W - d.q.d.w + 10, d.ox + dx)) / 5) * 5; d.q.y = Math.round(Math.max(0, Math.min(this.H - d.q.d.h, d.oy + dy)) / 5) * 5; this.snapTo(d.q); this.place(); }
     }
     up(e) {
       if (!e.isPrimary) return; const d = this.d; this.d = null; if (!d) return;
       if (d.m === 'blank') { if (!d.moved) { this.start(null); if (this.sel) { this.sel = null; this.place(); this.inspect(); } } return; }
       if (d.m === 'wire') { if (d.moved) { const r = document.elementFromPoint(e.clientX, e.clientY), n = r && r.closest && r.closest('.term'), t = d.touch ? this.near(e.clientX, e.clientY, 30, this.from) : n && this.svg.contains(n) && n.dataset.t; if (t && t !== this.from) this.join(this.from, t); this.start(null); } return; }
-      if (d.moved) { this.undo.push(d.before); return; }
+      if (d.moved) { this.undo.push(d.before); if (d.m === 'move') { for (const w of this.sim.wires) if ([w.a, w.b].some(t => t.split('.')[0] === d.q.id)) this.rt.delete(w); this.drawWires(); } return; }
       if (d.a) { this.undo.push(d.before); d.q.d.act(d.q, d.a); this.sim.idx = null; this.syncInsp(); }
     }
+    /* 拖动时，和所连器材差一点就对齐的，自动吸附成一条直线 */
+    snapTo(q) { for (const w of this.sim.wires) { const m = w.a.split('.')[0] === q.id ? [w.a, w.b] : w.b.split('.')[0] === q.id ? [w.b, w.a] : null; if (!m || m[1].split('.')[0] === q.id) continue; const a = this.pos(m[0]), b = this.pos(m[1]); if (a[2] && b[2] && Math.abs(a[1] - b[1]) < 9) { q.y += b[1] - a[1]; return; } if (a[3] && b[3] && Math.abs(a[0] - b[0]) < 9) { q.x += b[0] - a[0]; return; } } }
     join(a, b) { this.push(); this.link(a, b); this.ghost.removeAttribute('d'); this.sim.idx = null; this.drawWires(); }
     key(e) {
       if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); this.del(); }

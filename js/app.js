@@ -1,4 +1,4 @@
-/* 页面：实验目录、实验页、自由实验台、仪器图鉴、读数练习 */
+/* 页面：首页、实验目录、实验页、自由实验台、仪器图鉴、读数练习 */
 (function () {
   const { EXPS, DEFS, Sim, Bench, Scene, util, esc, compare, F, fit, ic, tool, wide } = Lab, $ = (s, r = document) => r.querySelector(s), app = $('#app');
   const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem('dxlab-' + k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('dxlab-' + k, JSON.stringify(v)); } catch (e) { } } };
@@ -42,20 +42,48 @@
 
   const ICONS = {}; Lab.icon = t => ICONS[t] || (ICONS[t] = partSvg(posed(t, t === 'sw' ? { on: false } : {}), 12));
 
-  /* ---------- 实验目录：宽屏常驻左侧，手机上是抽屉，也是手机的首页 ---------- */
-  const navEl = $('#nav'), B = document.body, shown = new Set(['初中' + ORDER[0]]); let flt = store.get('flt', 'all'), kw = '';
+  /* ---------- 实验目录：宽屏常驻左侧，手机上是抽屉 ---------- */
+  const navEl = $('#nav'), B = document.body, shown = new Set(); let flt = store.get('flt', 'all'), kw = '';
   const MARK = '<svg class="ok" viewBox="0 0 12 12" role="img" aria-label="已完成"><path d="M2 6.500l2.600 2.600L10 3.500"/></svg>';
   function count() { $('.cnt').textContent = `已完成 ${EXPS.filter(e => done[e.id]).length} / ${EXPS.length}`; }
+  const picked = () => list.filter(e => (flt === 'all' || flt === e.st || flt === 'must' && e.must || flt === 'todo' && !done[e.id]) && (!kw || (e.t + e.tools + e.ch + e.goal).toLowerCase().includes(kw.toLowerCase())));
+  const FIND = () => `<input type="search" placeholder="查找实验或仪器" aria-label="查找实验或仪器" value="${esc(kw)}"><select aria-label="筛选实验">${[['all', '全部'], ['初中', '初中'], ['高中', '高中'], ['must', '必做'], ['todo', '未完成']].map(([k, n]) => `<option value="${k}"${flt === k ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
+  const finder = (box, draw) => { box.innerHTML = FIND(); $('input', box).oninput = e => { kw = e.target.value.trim(); draw(); }; $('select', box).onchange = e => { flt = e.target.value; store.set('flt', flt); draw(); }; };
   function tree() {
-    const L = list.filter(e => (flt === 'all' || flt === e.st || flt === 'must' && e.must || flt === 'todo' && !done[e.id]) && (!kw || (e.t + e.tools + e.ch + e.goal).toLowerCase().includes(kw.toLowerCase()))), all = !!kw || flt === 'must' || flt === 'todo';
+    const L = picked(), all = !!kw || flt === 'must' || flt === 'todo';
     let h = ''; for (const st of ['初中', '高中']) { const S = L.filter(e => e.st === st); if (!S.length) continue; h += `<h2>${st}</h2>`; for (const ch of ORDER) { const C = S.filter(e => e.ch === ch); if (C.length) h += `<details data-ch="${st + ch}"${all || shown.has(st + ch) ? ' open' : ''}><summary>${ch}<small>${C.length}</small></summary>${C.map(e => `<a href="#${e.id}"${e.id === cid ? ' aria-current="page"' : ''}><span>${e.t}${e.must ? '<em>必做</em>' : ''}</span>${done[e.id] ? MARK : ''}</a>`).join('')}</details>`; } }
     $('.tree').innerHTML = h || '<p class="none">没有匹配的实验，换个词试试。</p>'; count();
   }
-  navEl.innerHTML = `<div class="find"><input type="search" id="kw" placeholder="查找实验或仪器" aria-label="查找实验或仪器"><select id="flt" aria-label="筛选实验">${[['all', '全部'], ['初中', '初中'], ['高中', '高中'], ['must', '必做'], ['todo', '未完成']].map(([k, n]) => `<option value="${k}"${flt === k ? ' selected' : ''}>${n}</option>`).join('')}</select></div><div class="tree"></div>`;
-  $('#kw').oninput = e => { kw = e.target.value.trim(); tree(); }; $('#flt').onchange = e => { flt = e.target.value; store.set('flt', flt); tree(); };
+  navEl.innerHTML = '<div class="find"></div><div class="tree"></div>';
   navEl.addEventListener('toggle', e => { const c = e.target.dataset.ch; if (!c || kw || flt === 'must' || flt === 'todo') return; if (e.target.open) shown.add(c); else shown.delete(c); }, true);
   const drawer = o => { B.classList.toggle('open', o); $('.mn').setAttribute('aria-expanded', o); };
   $('.mn').onclick = () => drawer(!B.classList.contains('open')); $('.shade').onclick = () => drawer(false); addEventListener('keydown', e => { if (e.key === 'Escape') drawer(false); });
+
+  /* ---------- 首页：全部实验按章节列出，指到哪个就在旁边显示它的电路图 ---------- */
+  const PV = {};
+  /* 一个实验的预览图：接线实验用标准电路图，情景实验画一帧画面 */
+  function preview(e) {
+    if (PV[e.id]) return PV[e.id]; const d = document.createElement('div');
+    if (e.kind) { d.className = 'sc1'; d.innerHTML = '<canvas width="960" height="500"></canvas>'; const s = Object.assign({}, e.scene.s, { t: .8 }), g = d.firstChild.getContext('2d'); if (e.scene.init) e.scene.init(s); if (e.id === 'rail') s.on = true; g.lineCap = g.lineJoin = 'round'; for (let i = 0; i < 24; i++) { g.clearRect(0, 0, 960, 500); s.t += .016; e.scene.draw(g, s, .016); } }
+    else { d.className = 'dv'; const v = (e.vs || [e])[0], s = new Sim(); for (const p of v.parts) s.add(...p); for (const w of v.wires) s.wire(...w.split(' ')); s.build(); d.innerHTML = Lab.drawDiagram(Lab.diagramOf(e.id, 0), s); }
+    return PV[e.id] = d;
+  }
+  function home() {
+    const last = EXPS.find(e => e.id === store.get('last', '')), sets = e => (e.vs || [0]).reduce((n, v, i) => n + store.get('d-' + e.id + (e.vs && e.vs[i].table ? '-' + i : ''), []).length, 0);
+    app.innerHTML = `<div class="home"><div class="toc"><div class="find"></div><div class="lst"></div></div><aside><section class="pv"></section><nav class="ent">${[['bench', 'lamp', '自由实验台', '自己选器材，搭任意电路'], ['tools', 'mm', '仪器图鉴', '44 种仪器的用途和用法'], ['reading', 'am', '读数练习', '电表、电阻箱、卡尺、测微器']].map(([h, p, t, s]) => `<a href="#${h}">${Lab.icon(p)}<span><b>${t}</b><small>${s}</small></span></a>`).join('')}</nav></aside></div>`;
+    const pv = $('.pv'), roomy = () => matchMedia('(min-width:700px)').matches; let on = null, tm = 0;
+    const show = e => { if (!e || e === on) return; on = e; const go = e === last, n = go ? sets(e) : 0; pv.innerHTML = `<h2><small>${go ? '上次做到' : e.st + '　' + e.ch}</small>${e.t}</h2><div class="pic"></div><p>${nb(e.goal)}</p><p class="tl2">${e.vs ? '包含：' + e.vs.map(v => v.n).join('、') + '<br>' : ''}器材：${e.tools}</p><a class="btn" href="#${e.id}">${go ? '继续做' : '开始实验'}</a>${n ? `<span class="had">已记录 ${n} 组数据</span>` : ''}`; $('.pic', pv).append(preview(e)); };
+    const draw = () => {
+      const L = picked(), open = !!kw || flt === 'must' || flt === 'todo'; let h = '';
+      for (const st of ['初中', '高中']) { const S = L.filter(e => e.st === st); if (!S.length) continue; h += `<h2>${st}<small>${S.length} 个实验</small></h2>`; for (const ch of ORDER) { const C = S.filter(e => e.ch === ch); if (C.length) h += `<section class="ch${open || shown.has(st + ch) || last && last.st === st && last.ch === ch ? ' open' : ''}" data-ch="${st + ch}"><h3><button aria-expanded="false">${ch}<small>${C.length}</small></button></h3><div>${C.map(e => `<a href="#${e.id}" data-e="${e.id}"><span>${e.t}${e.must ? '<em>必做</em>' : ''}</span>${done[e.id] ? MARK : ''}</a>`).join('')}</div></section>`; } }
+      $('.lst').innerHTML = h || '<p class="none">没有匹配的实验，换个词试试。</p>'; fold();
+    };
+    const fold = () => document.querySelectorAll('.ch').forEach(c => $('button', c).setAttribute('aria-expanded', roomy() || c.classList.contains('open')));
+    finder($('.home .find'), draw); draw(); show(last || list[0]); count();
+    $('.lst').onclick = e => { const b = e.target.closest('h3 button'); if (!b || roomy()) return; const c = b.closest('.ch'), o = c.classList.toggle('open'); if (o) shown.add(c.dataset.ch); else shown.delete(c.dataset.ch); fold(); };
+    /* 稍停一下再换预览，免得鼠标划过时闪来闪去 */
+    const at = e => { const a = e.target.closest('[data-e]'); clearTimeout(tm); if (a) tm = setTimeout(() => show(EXPS.find(x => x.id === a.dataset.e)), e.type === 'focusin' ? 0 : 90); }; let was = null; $('.lst').addEventListener('pointermove', e => { /* 页面刚打开时鼠标恰好停在列表上不算 */ const a = e.target.closest('[data-e]'); if (e.pointerType === 'mouse' && (e.movementX || e.movementY) && a !== was) { was = a; at(e); } }); $('.lst').addEventListener('focusin', at); onresize = fold; live.push({ destroy() { clearTimeout(tm); } });
+  }
 
   /* ---------- 双栏：窄屏上半是实验台，下半用标签切换；宽屏各块同时显示 ---------- */
   const TABS = { prop: '参数', step: '步骤', dia: '电路图', data: '数据', why: '原理', quiz: '习题', tray: '器材' };
@@ -168,13 +196,14 @@
   }
 
   /* ---------- 路由 ---------- */
-  let at = null; var cid = '';
+  let at = null, homeY = 0; var cid = '';
   function go(to) {
+    if (B.className.includes('pg-home')) homeY = app.scrollTop;
     live.forEach(x => x.destroy()); live = []; Lab.full = Lab.native = false; document.documentElement.classList.remove('lock'); if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); onresize = null; drawer(false);
-    const h = at = to, page = { bench: free, tools, reading }[h], e = page ? null : EXPS.find(x => x.id === h) || (wide() ? EXPS.find(x => x.id === store.get('last', '')) || list[0] : null);
-    if (e) { store.set('last', e.id); shown.add(e.st + e.ch); } cid = e ? e.id : ''; B.className = page ? 'pg-' + h : e ? 'pg-exp' : 'pg-dir'; tree(); app.innerHTML = ''; $('.here').textContent = e ? e.t : { bench: '自由实验台', tools: '仪器图鉴', reading: '读数练习' }[h] || '电学实验室';
-    if (page) page(); else if (e) exp(e); const c = $('.tree [aria-current]'); if (c && navEl.offsetParent) { const r = c.getBoundingClientRect(), n = navEl.getBoundingClientRect(); if (r.top < n.top || r.bottom > n.bottom) c.scrollIntoView({ block: 'center' }); }
-    document.querySelectorAll('.top nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + (page ? h : 'home'))); document.title = (e ? e.t + ' - ' : page ? $('.here').textContent + ' - ' : '') + '电学实验室'; app.scrollTop = 0;
+    const h = at = to, page = { home, bench: free, tools, reading }[h] || (h === 'exp' || EXPS.some(x => x.id === h) ? null : home), e = page ? null : EXPS.find(x => x.id === h) || EXPS.find(x => x.id === store.get('last', '')) || list[0]; kw = '';
+    if (e) { store.set('last', e.id); shown.add(e.st + e.ch); } cid = e ? e.id : ''; B.className = e ? 'pg-exp' : page === home ? 'pg-home' : 'pg-' + h; finder($('.find', navEl), tree); tree(); app.innerHTML = ''; $('.here').textContent = e ? e.t : { bench: '自由实验台', tools: '仪器图鉴', reading: '读数练习' }[h] || '电学实验室';
+    if (page) page(); else exp(e); const c = $('.tree [aria-current]'); if (c && navEl.offsetParent) { const r = c.getBoundingClientRect(), n = navEl.getBoundingClientRect(); if (r.top < n.top || r.bottom > n.bottom) c.scrollIntoView({ block: 'center' }); }
+    document.querySelectorAll('.top nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + (e ? 'exp' : page === home ? 'home' : h))); document.title = (e ? e.t + ' - ' : page === home ? '' : $('.here').textContent + ' - ') + '电学实验室'; app.scrollTop = page === home ? homeY : 0; /* 回到首页时停在原来的位置 */
   }
   $('#defs').innerHTML = Lab.svgDefs; 
   /* 页内跳转自己处理：有些手机浏览器打开本地文件时，点 # 链接不会触发跳转事件 */
