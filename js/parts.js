@@ -68,7 +68,7 @@
     draw: q => box(200, 128, 'url(#g-enamel)') + rect(14, 14, 96, 44, 4, '#101719') + txt(150, 78, q.p.ac ? '交流 ～' : '直流 ⎓', 12, '#fff') +
       `<g data-drag="u" class="hot"><circle cx="150" cy="38" r="24" fill="url(#g-metal)" stroke="#0006"/><path d="M150 38L${150 + 19 * Math.sin(rad(-135 + q.p.u / 16 * 270))} ${38 - 19 * Math.cos(rad(-135 + q.p.u / 16 * 270))}" stroke="${RED}" stroke-width="3.5"/></g>`,
     live: q => txt(62, 45, q.s.trip ? '过载' : q.p.u.toFixed(1), 27, q.s.trip ? '#ff6a5e' : '#7fe3c3', 'font-weight="700" font-family="Consolas,monospace"') + (q.s.trip ? `<g data-act="reset" class="hot">${rect(20, 66, 84, 22, 4, RED)}${txt(62, 81, '按此复位', 12, '#fff')}</g>` : ''),
-    drag(q, x, y, k, m) { q.p.u = clamp(Math.round((m.u0 = m.u0 ?? q.p.u) * 2 + (m.dx - m.dy) / 6) / 2, 0, 16); },
+    drag(q, x, y, k, m) { q.p.u = clamp(Math.round((m.u0 = (m.u0 == null ? q.p.u : m.u0)) * 2 + (m.dx - m.dy) / 6) / 2, 0, 16); },
     act: q => { q.s.trip = false; q.s.o = 0; },
     sym: two(20, q => q.p.ac ? `<circle cx="-16" r="4" ${S(INK)}/><circle cx="16" r="4" ${S(INK)}/>` + txt(0, 6, '~', 20, INK) : `<circle cx="-16" r="4" ${S(INK)}/><circle cx="16" r="4" ${S(INK)}/>` + txt(0, 5, '⎓', 15, INK)),
     els: q => q.s.trip ? [] : [{ k: 'E', a: '+', b: '-', e: q.p.ac ? q.p.u * Math.SQRT2 * Math.sin(2 * Math.PI * 50 * (q.s.t || 0)) : q.p.u, r: .05, key: 'e' }],
@@ -222,7 +222,7 @@
     draw: q => wood(104, 32, 72) + rect(37, 58, 30, 20, 3, 'url(#g-brass)') + `<path d="M37 63h30M37 68h30M37 73h30" stroke="#8a6420"/>` + (q.p.label ? txt(52, 98, q.p.label, 12.5, '#fff', 'font-weight="700"') + txt(52, 119, `${q.p.u}V ${q.p.i}A`, 11.5, '#cfe2e2', 'font-weight="600"') : txt(52, 98, `${q.p.u}V ${q.p.i}A`, 11.5, '#fff', 'font-weight="700"')),
     live(q) {
       const g = q.d.glow(q), a = clamp(Math.pow(g, .7), 0, 1), b = q.s.burnt;
-      return (a > .02 ? `<circle cx="52" cy="34" r="${(30 + 34 * a).toFixed(0)}" fill="url(#g-glow)" opacity="${a.toFixed(2)}"/>` : '') + `<g ${b ? 'data-act="fix" class="hot"' : ''}><path d="M42 58c0-9-13-13-13-27a23 23 0 0 1 46 0c0 14-13 18-13 27z" fill="${b ? '#5d6466' : `rgba(255,${(235 - 20 * a).toFixed(0)},${(225 - 130 * a).toFixed(0)},${(.35 + .6 * a).toFixed(2)})`}" stroke="#eafaff" stroke-opacity=".8" stroke-width="1.6"/><path d="M47 58V36M57 58V36" stroke="#667"/>${b ? '<path d="M47 36l3-5M57 36l-2-7" stroke="#222" stroke-width="2"/>' : `<path d="M47 36q2.5-9 5 0t5 0" fill="none" stroke="${a > .03 ? '#ff7a1a' : '#556'}" stroke-width="2.2"/>`}<path d="M36 22q4-8 11-9" stroke="#fff" stroke-width="3" fill="none" opacity=".7" stroke-linecap="round"/></g>`;
+      return (a > .02 ? `<circle cx="52" cy="34" r="${(30 + 34 * a).toFixed(0)}" fill="url(#g-glow)" opacity="${a.toFixed(2)}"/>` : '') + `<g ${b ? 'data-act="fix" class="hot"' : ''}><path d="M42 58c0-9-13-13-13-27a23 23 0 0 1 46 0c0 14-13 18-13 27z" fill="${b ? '#5d6466' : `rgba(${(225 + 30 * a).toFixed(0)},${(235 - 20 * a).toFixed(0)},${(238 - 143 * a).toFixed(0)},${(.35 + .6 * a).toFixed(2)})`}" stroke="#8b9698" stroke-width="1.4"/><path d="M47 58V36M57 58V36" stroke="#667"/>${b ? '<path d="M47 36l3-5M57 36l-2-7" stroke="#222" stroke-width="2"/>' : `<path d="M47 36q2.5-9 5 0t5 0" fill="none" stroke="${a > .03 ? '#ff7a1a' : '#556'}" stroke-width="2.2"/>`}<path d="M36 22q4-8 11-9" stroke="#fff" stroke-width="3" fill="none" opacity=".7" stroke-linecap="round"/></g>`;
     },
     sym: symLamp, use: '电流流过钨丝，发热发光。灯丝温度越高，电阻越大，所以它的 I-U 图线是曲线。', care: '实际电压不要长时间超过额定电压。灯的亮度由实际功率决定。'
   }, lampPhys));
@@ -230,7 +230,7 @@
     name: '家用灯泡 220 V', cat: '家庭电路', w: 104, h: 116, terms: [['a', 14, 98, -1, 0, BRS, 'L'], ['b', 90, 98, 1, 0, BRS, 'N']], p: { u: 220, i: 60 / 220 },
     f: [{ k: 'i', l: '规格', t: 's', o: [15, 40, 60, 100].map(x => [x / 220, x + ' W']) }],
     draw: q => wood(104, 32, 84) + rect(36, 66, 32, 24, 4, '#f4f1ea', 'stroke="#0004"') + txt(52, 110, `220V ${Math.round(q.p.i * 220)}W`, 11.5, '#fff', 'font-weight="700"'),
-    live(q) { const a = clamp(Math.pow(q.d.glow(q), .7), 0, 1); return (a > .02 ? `<circle cx="52" cy="36" r="${(36 + 34 * a).toFixed(0)}" fill="url(#g-glow)" opacity="${a.toFixed(2)}"/>` : '') + `<g ${q.s.burnt ? 'data-act="fix" class="hot"' : ''}><path d="M41 66c0-10-15-14-15-31a26 26 0 0 1 52 0c0 17-15 21-15 31z" fill="${q.s.burnt ? '#5d6466' : `rgba(255,${(238 - 18 * a).toFixed(0)},${(230 - 120 * a).toFixed(0)},${(.45 + .5 * a).toFixed(2)})`}" stroke="#eafaff" stroke-width="1.6"/></g>`; },
+    live(q) { const a = clamp(Math.pow(q.d.glow(q), .7), 0, 1); return (a > .02 ? `<circle cx="52" cy="36" r="${(36 + 34 * a).toFixed(0)}" fill="url(#g-glow)" opacity="${a.toFixed(2)}"/>` : '') + `<g ${q.s.burnt ? 'data-act="fix" class="hot"' : ''}><path d="M41 66c0-10-15-14-15-31a26 26 0 0 1 52 0c0 17-15 21-15 31z" fill="${q.s.burnt ? '#5d6466' : `rgba(${(228 + 27 * a).toFixed(0)},${(236 - 16 * a).toFixed(0)},${(238 - 128 * a).toFixed(0)},${(.45 + .5 * a).toFixed(2)})`}" stroke="#8b9698" stroke-width="1.4"/></g>`; },
     sym: symLamp, use: '并联在火线与零线之间，开关接在火线上。', care: '螺口灯座的螺旋套只能接零线。'
   }, lampPhys));
   def('motor', {
@@ -320,7 +320,7 @@
       s += `<g data-drag="adj" class="hot"><circle cx="24" cy="150" r="13" fill="url(#g-metal)" stroke="#000"/><path d="M24 150L${24 + 10 * Math.sin(rad(-140 + 280 * q.p.adj))} ${150 - 10 * Math.cos(rad(-140 + 280 * q.p.adj))}" stroke="${RED}" stroke-width="3"/></g>` + txt(58, 144, '欧姆调零', 9, '#fff');
       return s;
     },
-    drag(q, x, y, k, m) { m.u0 = m.u0 ?? q.p.adj; q.p.adj = clamp(Math.round((m.u0 + (m.dx - m.dy) / 200) * 100) / 100, 0, 1); },
+    drag(q, x, y, k, m) { m.u0 = (m.u0 == null ? q.p.adj : m.u0); q.p.adj = clamp(Math.round((m.u0 + (m.dx - m.dy) / 200) * 100) / 100, 0, 1); },
     act: (q, k) => q.p.m = k, live: q => `<g clip-path="url(#c-mm)">${needle(110, 132, 104, q.s.f || 0, 46, 10)}</g>`,
     R: q => { const m = q.p.m, v = +m.slice(1); return m === 'off' ? 1e7 : m[0] === 'v' ? v * 2e4 : m[0] === 'a' ? v * 4e3 : m[0] === 'm' ? .25 / (v / 1e3) : 15 * v; },
     els: q => q.p.m[0] === 'o' && q.p.m !== 'off' ? [{ k: 'E', a: 'b', b: 'r', e: 1.5, r: q.d.R(q), key: 'x' }] : [{ k: 'R', a: 'r', b: 'b', r: q.d.R(q), key: 'x' }],

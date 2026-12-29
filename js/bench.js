@@ -1,7 +1,7 @@
 /* 实验台：拖器材、接导线、拨开关、调旋钮。物理量全部来自 Sim */
 (function () {
   const { Sim, DEFS, util } = Lab, { txt, f1 } = util;
-  const NS = 'http://www.w3.org/2000/svg', COL = ['#e5554a', '#f2c14e', '#62b3ee', '#eef3f2', '#6fcf86'];
+  const NS = 'http://www.w3.org/2000/svg', COL = ['#d8433a', '#e0a21b', '#3f8fd2', '#565d60', '#3fa45c'];
   const mk = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -19,25 +19,69 @@
   function readField(f, el) { if (f.t === 'v') { const x = parseVal(el.value); return x > 0 ? Math.max(f.min, Math.min(f.max, x)) : undefined; } return f.t === 'b' ? el.checked : f.t === 's' ? f.o.find(o => String(o[0]) === el.value)[0] : Math.max(f.min, Math.min(f.max, +el.value || 0)); }
   const showVal = (f, v) => f.pct ? Math.round(v * 100) + ' %' : v + (f.u || '');
 
+  /* 工具栏图标，18×18 线条 */
+  const ICON = { undo: 'M4 7h7a4 4 0 0 1 0 8H6M4 7l3-3M4 7l3 3', del: 'M4 5h10M7 5V3h4v2M5.500 5l.7 10h5.600l.7-10M8 8v4M10 8v4', flow: 'M2 9h12M10 5l4 4-4 4', hint: 'M3 4h12v8H9l-3 3v-3H3zM6 7h6M6 9.500h4', add: 'M9 3v12M3 9h12', self: 'M2 12c4 0 2-7 7-7M12 3h3M12 7h3M12 2v6M9 5h3', chk: 'M3 9l4 4 8-9', re: 'M14 9a5 5 0 1 1-1.500-3.600M14 3v3h-3', rec: 'M3 3h12v12H3zM3 7h12M8 7v8', full: 'M3 7V3h4M11 3h4v4M15 11v4h-4M7 15H3v-4', exit: 'M7 3v4H3M15 7h-4V3M11 15v-4h4M3 11h4v4', out: 'M4 9h10', in: 'M9 4v10M4 9h10', menu: 'M3 5h12M3 9h12M3 13h12' };
+  const ic = k => `<svg class="ic" viewBox="0 0 18 18" aria-hidden="true"><path d="${ICON[k]}"/></svg>`, tool = (at, k, t, s = t) => `<button ${at} title="${t}">${ic(k)}<span>${s}</span></button>`;
+  /* 宽屏上整页是一个固定窗口，画面按剩余空间铺满 */
+  const wide = () => matchMedia('(min-width:1200px)').matches;
+
+  /* 画面缩放、双指缩放和全屏，实验台与情景画布共用。手机上画面默认比屏幕宽，单指在空白处滑动可以平移 */
+  const coarse = () => matchMedia('(pointer:coarse)').matches;
+  const VIEW = `<span class="vw"><button data-z="-1" title="缩小画面" aria-label="缩小画面">${ic('out')}</button><button data-z="1" title="放大画面" aria-label="放大画面">${ic('in')}</button><button data-z="f"></button></span>`;
+  class View {
+    constructor(o, t) {
+      this.o = o; this.t = t; this.box = o.el.querySelector('.board'); this.z = 1; const say = o.el.querySelector('.say');
+      if (say) { const w = document.createElement('div'); w.className = 'sayw'; w.append(say); this.box.before(w); }
+      o.el.addEventListener('click', e => { const b = e.target.closest('[data-z]'); if (!b) return; if (b.dataset.z === 'f') this.full(!Lab.full); else this.zoom(this.z * (b.dataset.z > 0 ? 1.3 : 1 / 1.3)); });
+      this.ro = new ResizeObserver(() => this.fit()); this.ro.observe(this.box);
+      this.esc = e => { if (e.key === 'Escape' && Lab.full) this.full(false); }; this.fsc = () => { if (!document.fullscreenElement && Lab.native) { Lab.native = false; this.full(false); } };
+      document.addEventListener('keydown', this.esc); document.addEventListener('fullscreenchange', this.fsc);
+      let p = null; const two = e => { const [a, b] = e.touches; return [Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), (a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2]; };
+      this.box.addEventListener('touchstart', e => { if (e.touches.length === 2) { if (o.abort) o.abort(); const [d, x, y] = two(e); p = { d, z: this.z, x, y }; if (e.cancelable) e.preventDefault(); } else p = null; }, { passive: false });
+      this.box.addEventListener('touchmove', e => { if (!p || e.touches.length !== 2) return; if (e.cancelable) e.preventDefault(); const [d, x, y] = two(e); this.zoom(p.z * d / p.d, x, y); this.box.scrollLeft -= x - p.x; this.box.scrollTop -= y - p.y; p.x = x; p.y = y; }, { passive: false });
+      this.box.addEventListener('touchend', () => { p = null; });
+      this.show(); this.fit();
+    }
+    fit() {
+      const b = this.box, w = b.clientWidth, h = b.clientHeight, f = Lab.full || wide(), r = this.o.W / this.o.H; if (!w || !h) return;
+      const base = f ? Math.max(Math.min(w, h * r) - 1, coarse() && Lab.full ? this.o.W * .55 : 480) : Math.max(w, Math.min(h * r, this.o.W * .75)); /* 窄屏按高度铺满，左右滑动 */ if (Math.abs(base - (this.base || 0)) > 1) { this.base = base; this.size(); }
+    }
+    size() { this.t.style.width = Math.floor(this.base * this.z) + 'px'; }
+    zoom(z, cx, cy) {
+      z = Math.max(Math.min(1, this.box.clientWidth / this.base), Math.min(4, z)); const b = this.box, r = b.getBoundingClientRect(), t = this.t.getBoundingClientRect(); if (cx == null) { cx = r.left + b.clientWidth / 2; cy = Math.max(r.top, 0) + Math.min(b.clientHeight, innerHeight) / 2; }
+      const u = (cx - t.left) / t.width, v = (cy - t.top) / t.height; this.z = z; this.size(); const n = this.t.getBoundingClientRect(); b.scrollLeft += n.left + u * n.width - cx; b.scrollTop += n.top + v * n.height - cy;
+    }
+    show() { const f = !!Lab.full; this.o.el.classList.toggle('full', f); document.documentElement.classList.toggle('lock', f); const b = this.o.el.querySelector('[data-z="f"]'), t = f ? '退出全屏' : '全屏'; b.innerHTML = ic(f ? 'exit' : 'full') + `<span>${t}</span>`; b.title = t; if (this.o.o && this.o.o.onfull) this.o.o.onfull(); }
+    full(f) {
+      if (!!Lab.full === f) return; Lab.full = f; this.z = 1; this.base = 0; this.show(); this.fit(); this.box.scrollTo(0, 0); const d = document.documentElement;
+      /* 系统全屏能隐藏地址栏；iPhone 不支持时，页面内全屏照样可用 */
+      if (f && d.requestFullscreen) d.requestFullscreen().then(() => { Lab.native = true; }, () => { }); else if (!f && document.fullscreenElement) { Lab.native = false; document.exitFullscreen().catch(() => { }); }
+    }
+    destroy() { this.ro.disconnect(); document.removeEventListener('keydown', this.esc); document.removeEventListener('fullscreenchange', this.fsc); }
+  }
+
   class Bench {
     constructor(host, o = {}) {
       this.o = o; this.W = o.W || 1200; this.H = o.H || 640; this.sim = new Sim(); this.sel = null; this.undo = []; this.nodes = new Map(); this.hint = !!o.hint; this.flow = false;
-      host.innerHTML = `<div class="bench"><div class="bar">${o.bar || ''}<span class="grow"></span>
-        <button data-b="undo">撤销</button><button data-b="del">删除选中</button>
-        <button data-b="flow" aria-pressed="false">电流方向</button><button data-b="hint" aria-pressed="${this.hint}">读数提示</button><button data-b="add" aria-expanded="false">添加器材</button></div>
+      host.innerHTML = `<div class="bench"><div class="bar"><div class="g1">${o.bar || ''}</div><div class="g2">
+        ${tool('data-b="undo"', 'undo', '撤销')}${tool('data-b="del"', 'del', '删除选中', '删除')}
+        ${tool('data-b="flow" aria-pressed="false"', 'flow', '显示电流方向', '电流方向')}${tool(`data-b="hint" aria-pressed="${this.hint}"`, 'hint', '显示读数', '读数')}${o.tray ? '' : tool('data-b="add" aria-expanded="false"', 'add', '添加器材', '器材')}${VIEW}</div></div>
         <div class="shelf" hidden></div>
         <div class="board"><svg viewBox="0 0 ${this.W} ${this.H}" tabindex="0" role="application" aria-label="电学实验台"><g class="gp"></g><g class="gw"></g><g class="gf"></g><g class="gt"></g><path class="ghost"/></svg></div>
-        <div class="msg" role="status"></div><div class="insp"></div></div>`;
+        <div class="msg" role="status"></div><p class="line">从接线柱拖到另一个接线柱连线。点选器材调参数，点电表看放大的表盘。选中后按 Delete 删除。</p><div class="insp"></div></div>`;
       this.el = host.firstChild; const $ = s => this.el.querySelector(s);
-      this.svg = $('svg'); this.gp = $('.gp'); this.gw = $('.gw'); this.gf = $('.gf'); this.gt = $('.gt'); this.ghost = $('.ghost'); this.msg = $('.msg'); this.insp = $('.insp'); this.shelf = $('.shelf');
+      this.svg = $('.board svg'); this.gp = $('.gp'); this.gw = $('.gw'); this.gf = $('.gf'); this.gt = $('.gt'); this.ghost = $('.ghost'); this.msg = $('.msg'); this.insp = $('.insp'); this.shelf = $('.shelf');
       this.el.addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (b) this.cmd(b.dataset.b, b); const a = e.target.closest('[data-new]'); if (a) this.addNew(a.dataset.new); });
       this.svg.addEventListener('pointerdown', e => this.down(e)); this.svg.addEventListener('pointermove', e => this.move(e)); this.svg.addEventListener('pointerup', e => this.up(e)); this.svg.addEventListener('pointercancel', () => { this.d = null; });
+      if (o.mini) this.el.classList.add('mini'); else this.view = new View(this, this.svg);
+      /* 手指落在接线柱或器材上时不滚动页面，落在空白处照常滚动 */
+      this.svg.addEventListener('touchstart', e => { if (e.touches.length > 1) return; const t = e.touches[0], h = this.aim(e.target, t.clientX, t.clientY); if (h.t || h.pg && (!o.mini || h.c || h.a)) e.preventDefault(); }, { passive: false });
       this.svg.addEventListener('keydown', e => this.key(e));
       this.insp.addEventListener('input', e => this.edit(e)); this.insp.addEventListener('change', e => this.edit(e, 1));
       if (o.load) this.load(o.load);
-      this.last = 0; this.run = t => { if (this.dead) return; const dt = this.last ? (t - this.last) / 1000 : .016; this.last = t; if (dt > 0) { let h = Math.min(dt, .3); const n = Math.ceil(h / .05); for (let i = 0; i < n; i++) this.sim.advance(h / n); this.paint(Math.min(dt, .1)); if (o.tick) o.tick(this.sim); } requestAnimationFrame(this.run); }; requestAnimationFrame(this.run);
+      this.last = 0; this.run = t => { if (this.dead) return; const dt = this.last ? (t - this.last) / 1000 : .016; this.last = t; this.edge(); if (dt > 0) { let h = Math.min(dt, .3); const n = Math.ceil(h / .05); for (let i = 0; i < n; i++) this.sim.advance(h / n); this.paint(Math.min(dt, .1)); if (o.tick) o.tick(this.sim); } requestAnimationFrame(this.run); }; requestAnimationFrame(this.run);
     }
-    destroy() { this.dead = true; }
+    destroy() { this.dead = true; if (this.view) this.view.destroy(); }
 
     /* ---- 载入与保存 ---- */
     load(c, wired = true) {
@@ -62,13 +106,15 @@
     }
     fillShelf() {
       const g = {}; for (const t in DEFS) (g[DEFS[t].cat] = g[DEFS[t].cat] || []).push(t);
-      this.shelf.innerHTML = Object.keys(g).map(c => `<div><b>${c}</b>${g[c].map(t => `<button data-new="${t}">${DEFS[t].name}</button>`).join('')}</div>`).join('');
+      this.shelf.innerHTML = '<div class="sc">' + Object.keys(g).map(c => `<div><b>${c}</b>${g[c].map(t => `<button data-new="${t}">${Lab.icon ? Lab.icon(t) : ''}<span>${DEFS[t].name}</span></button>`).join('')}</div>`).join('') + '</div>';
     }
-    addNew(t) {
+    addNew(t, px, py) {
       this.push(); let n = 1; while (this.sim.get(t + n)) n++;
       const d = DEFS[t]; let x = 40, y = 40, hit = 1;
       for (y = 40; y < this.H - d.h && hit; y += 40) for (x = 40; x < this.W - d.w; x += 40) { hit = this.sim.parts.some(q => x < q.x + q.d.w + 14 && x + d.w + 14 > q.x && y < q.y + q.d.h + 14 && y + d.h + 14 > q.y); if (!hit) { y -= 40; break; } }
+      if (px != null) { x = Math.round(Math.max(0, Math.min(this.W - d.w, px - d.w / 2)) / 5) * 5; y = Math.round(Math.max(20, Math.min(this.H - d.h, py - d.h / 2)) / 5) * 5; }
       const q = this.sim.add(t, t + n, x, Math.max(20, y)); this.sel = { q }; this.rebuild(); this.inspect();
+      const b = this.svg.parentNode, k = this.svg.clientWidth / this.W; if (this.view && b.scrollWidth > b.clientWidth + 4) b.scrollTo({ left: (q.x + d.w / 2) * k - b.clientWidth / 2, top: (q.y + d.h / 2) * k - b.clientHeight / 2, behavior: 'smooth' });
     }
     del() { if (!this.sel) return; this.push(); if (this.sel.w) this.sim.unwire(this.sel.w); else this.sim.remove(this.sel.q.id); this.sel = null; this.rebuild(); this.inspect(); }
     clearWires() { this.push(); this.sim.wires = []; this.sim.idx = null; this.rebuild(); }
@@ -127,14 +173,11 @@
       for (let i = 1; i < best.length; i++) { const [x1, y1] = best[i - 1], [x2, y2] = best[i]; if (Math.abs(x1 - x2) + Math.abs(y1 - y2) > .5) segs.push({ h: y1 === y2, l: Math.min(x1, x2), r: Math.max(x1, x2), t: Math.min(y1, y2), m: Math.max(y1, y2) }); }
       return 'M' + best.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L');
     }
-    /* 按当前接线自动画出的电路图，元件位置与实验台一致 */
+    /* 按当前接线自动画出的电路图，画法见 diagram.js */
     autoSvg() {
-      const k = JSON.stringify([this.sim.parts.map(q => [q.id, q.x, q.y]), this.sim.wires.map(w => [w.a, w.b])]);
-      if (k !== this.ak) { this.ak = k; this.segs = []; this.aw = this.sim.wires.map(w => `<path class="k" d="${this.route(this.pos(w.a), this.pos(w.b))}"/>`).join(''); }
-      const on = new Set(this.sim.wires.flatMap(w => [w.a.split('.')[0], w.b.split('.')[0]])), P = on.size ? this.sim.parts.filter(q => on.has(q.id)) : this.sim.parts; if (!P.length) return '';
-      const x0 = Math.min(...P.map(q => q.x), ...this.segs.map(g => g.l)) - 16, y0 = Math.min(...P.map(q => q.y), ...this.segs.map(g => g.t)) - 24, x1 = Math.max(...P.map(q => q.x + q.d.w), ...this.segs.map(g => g.r)) + 16, y1 = Math.max(...P.map(q => q.y + q.d.h), ...this.segs.map(g => g.m)) + 16;
-      const used = {}; this.sim.wires.forEach(w => { used[w.a] = (used[w.a] || 0) + 1; used[w.b] = (used[w.b] || 0) + 1; });
-      return `<svg viewBox="${x0} ${y0} ${x1 - x0} ${y1 - y0}" role="img" aria-label="按当前接线生成的电路图">${this.aw}${P.map(q => `<g class="ds${this.sel && this.sel.q === q ? ' on' : ''}" data-p="${q.id}" transform="translate(${q.x} ${q.y})"><title>${q.d.name}</title><rect class="hitbox" width="${q.d.w}" height="${q.d.h}" rx="8"/>${q.d.sym(q).replace(/ data-(act|drag)="[^"]*"/g, '')}${q.d.terms.map(t => used[q.id + '.' + t[0]] ? `<circle class="dot" cx="${t[1]}" cy="${t[2]}" r="${used[q.id + '.' + t[0]] > 1 ? 4.5 : 2.5}"/>` : '').join('')}</g>`).join('')}</svg>`.replace(/#eef4f2/g, 'currentColor').replace(/#12393f/g, 'var(--bg)');
+      const s = this.sim, k = JSON.stringify([s.parts.map(q => [q.id, q.type, q.x, q.y]), s.wires.map(w => [w.a, w.b])]);
+      if (k !== this.ak) { this.ak = k; this.ad = Lab.diagramFor(s); }
+      return Lab.drawDiagram(this.ad, s, this.sel && this.sel.q && this.sel.q.id);
     }
     drawWires() {
       let s = '', f = '';
@@ -160,28 +203,55 @@
 
     /* ---- 指针操作 ---- */
     pt(e) { const r = this.svg.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * this.W, (e.clientY - r.top) / r.height * this.H]; }
+    /* 离触点最近的接线柱，px 为屏幕上的允许距离 */
+    near(cx, cy, px, not) {
+      const [x, y] = this.pt({ clientX: cx, clientY: cy }), k = this.W / this.svg.getBoundingClientRect().width; let best = null, bd = px * k;
+      for (const q of this.sim.parts) for (const t of q.d.terms) { const n = q.id + '.' + t[0], d = Math.hypot(q.x + t[1] - x, q.y + t[2] - y); if (d < bd && n !== not) { bd = d; best = n; } }
+      return best;
+    }
+    /* 判断手指按到了什么：手指比鼠标粗，接线柱和滑片、旋钮按最近的算 */
+    aim(el, cx, cy) {
+      const pg = el.closest('.part'); let c = el.closest('[data-drag]'), a = el.closest('[data-act]'); const t = this.near(cx, cy, c || a ? 13 : 24);
+      /* 画面缩小后滑片会贴近接线柱，两个都够得着时取离触点近的 */
+      const r = (c || a) && (c || a).getBoundingClientRect(), [i, j] = t ? t.split('.') : [], q = t && this.sim.get(i), k = q && q.d.terms.find(z => z[0] === j), s = this.svg.getBoundingClientRect(), f = s.width / this.W;
+      if (t && (!r || Math.hypot(s.left + (q.x + k[1]) * f - cx, s.top + (q.y + k[2]) * f - cy) < Math.abs(r.left + r.width / 2 - cx))) return { t };
+      if (pg && !c && !a) { let bd = 14; pg.querySelectorAll('[data-drag],[data-act]').forEach(z => { const r = z.getBoundingClientRect(), d = Math.hypot(Math.max(r.left - cx, 0, cx - r.right), Math.max(r.top - cy, 0, cy - r.bottom)); if (d < bd) { bd = d; c = z.closest('[data-drag]'); a = z.closest('[data-act]'); } }); }
+      return { pg, c, a };
+    }
+    start(t) { this.from = t; if (!t) this.ghost.removeAttribute('d'); this.gt.querySelectorAll('.from').forEach(n => n.classList.remove('from')); const n = t && this.gt.querySelector(`[data-t="${t}"]`); if (n) n.classList.add('from'); }
+    abort() { const d = this.d; this.d = null; if (d && d.m === 'move' && d.moved) { d.q.x = d.ox; d.q.y = d.oy; this.place(); } if (d && d.m === 'wire') this.start(null); }
+    /* 手指拖到画面边缘时自动平移 */
+    edge() {
+      const d = this.d, e = this.le; if (!d || !d.moved || !d.touch || !e || d.m === 'ctl') return; const b = this.svg.parentNode, r = b.getBoundingClientRect(), m = 34, sp = (v, lo, hi) => v < lo + m ? -Math.min(9, (lo + m - v) / 3) : v > hi - m ? Math.min(9, (v - hi + m) / 3) : 0, l = b.scrollLeft, t = b.scrollTop;
+      b.scrollLeft += sp(e.clientX, r.left, r.right); b.scrollTop += sp(e.clientY, r.top, r.bottom); if (b.scrollLeft !== l || b.scrollTop !== t) this.move(e);
+    }
     down(e) {
-      if (e.button) return; const [x, y] = this.pt(e), t = e.target.closest('.term'), pg = e.target.closest('.part'), w = e.target.closest('.wire'); this.svg.focus({ preventScroll: true });
-      if (t) { e.preventDefault(); if (this.from && this.from !== t.dataset.t) { this.join(this.from, t.dataset.t); this.from = null; this.d = null; return; } this.from = t.dataset.t; this.d = { m: 'wire', x, y }; this.svg.setPointerCapture(e.pointerId); return; }
-      this.from = null; this.ghost.removeAttribute('d');
+      if (e.button || !e.isPrimary) return; const touch = e.pointerType === 'touch' || e.pointerType === 'pen', h = touch ? this.aim(e.target, e.clientX, e.clientY) : { t: (e.target.closest('.term') || { dataset: {} }).dataset.t, pg: e.target.closest('.part'), c: e.target.closest('[data-drag]'), a: e.target.closest('[data-act]') };
+      const [x, y] = this.pt(e), { t, pg } = h, w = e.target.closest('.wire'); this.le = null; this.svg.focus({ preventScroll: true });
+      if (t) { e.preventDefault(); if (this.from && this.from !== t) { this.join(this.from, t); this.start(null); this.d = null; return; } if (this.from) { this.start(null); this.d = null; return; } this.start(t); this.d = { m: 'wire', x, y, touch }; this.svg.setPointerCapture(e.pointerId); return; }
+      if (this.o.mini && touch && !h.c && !h.a) return;
+      /* 触屏上按住空白处多半是要平移画面，等确认是点按再取消选择 */
+      if (touch && !pg && !w) { this.d = { m: 'blank', x, y }; return; }
+      this.start(null);
       if (pg) {
-        e.preventDefault(); const q = this.sim.get(pg.dataset.id), c = e.target.closest('[data-drag]'), a = e.target.closest('[data-act]');
-        const was = this.sel && this.sel.q === q; this.sel = { q }; this.d = { m: c ? 'ctl' : 'move', q, k: c && c.dataset.drag, a: a && a.dataset.act, x, y, ox: q.x, oy: q.y, before: this.snap() };
-        this.svg.setPointerCapture(e.pointerId); this.place(); if (!was) this.inspect();
+        e.preventDefault(); const q = this.sim.get(pg.dataset.id), { c, a } = h;
+        const was = this.sel && this.sel.q === q; this.sel = { q }; this.d = { m: c ? 'ctl' : 'move', q, k: c && c.dataset.drag, a: a && a.dataset.act, touch, x, y, ox: q.x, oy: q.y, before: this.snap() };
+        this.svg.setPointerCapture(e.pointerId); this.place(); if (!was) { this.inspect(); if (this.o.onsel) this.o.onsel(); }
       } else if (w) { this.sel = { w: this.sim.wires[+w.dataset.w] }; this.place(); this.inspect(); }
       else if (this.sel) { this.sel = null; this.place(); this.inspect(); }
     }
     move(e) {
-      const [x, y] = this.pt(e);
+      if (!e.isPrimary) return; const [x, y] = this.pt(e), k = this.W / this.svg.getBoundingClientRect().width; if (this.d && this.d.touch) this.le = { clientX: e.clientX, clientY: e.clientY, isPrimary: true };
       if (this.from) { const a = this.pos(this.from); this.ghost.setAttribute('d', `M${a[0]} ${a[1]}L${x} ${y}`); }
-      const d = this.d; if (!d || d.m === 'wire') { if (d && Math.hypot(x - d.x, y - d.y) > 12) d.moved = 1; return; }
-      const dx = x - d.x, dy = y - d.y; if (!d.moved && Math.hypot(dx, dy) < 5) return; d.moved = 1;
+      const d = this.d; if (!d || d.m === 'wire' || d.m === 'blank') { if (d && Math.hypot(x - d.x, y - d.y) > 12 * Math.max(1, k * .8)) d.moved = 1; return; }
+      const dx = x - d.x, dy = y - d.y; if (!d.moved && Math.hypot(dx, dy) < (d.touch ? 7 * k : 5)) return; d.moved = 1;
       if (d.m === 'ctl') { d.dx = dx; d.dy = dy; d.q.d.drag(d.q, x - d.q.x, y - d.q.y, d.k, d); this.syncInsp(); }
       else { d.q.x = Math.round(Math.max(-10, Math.min(this.W - d.q.d.w + 10, d.ox + dx)) / 5) * 5; d.q.y = Math.round(Math.max(0, Math.min(this.H - d.q.d.h, d.oy + dy)) / 5) * 5; this.place(); }
     }
     up(e) {
-      const d = this.d; this.d = null; if (!d) return;
-      if (d.m === 'wire') { if (d.moved) { const r = document.elementFromPoint(e.clientX, e.clientY), t = r && r.closest && r.closest('.term'); if (t && t.dataset.t !== this.from && this.svg.contains(t)) this.join(this.from, t.dataset.t); this.from = null; this.ghost.removeAttribute('d'); } return; }
+      if (!e.isPrimary) return; const d = this.d; this.d = null; if (!d) return;
+      if (d.m === 'blank') { if (!d.moved) { this.start(null); if (this.sel) { this.sel = null; this.place(); this.inspect(); } } return; }
+      if (d.m === 'wire') { if (d.moved) { const r = document.elementFromPoint(e.clientX, e.clientY), n = r && r.closest && r.closest('.term'), t = d.touch ? this.near(e.clientX, e.clientY, 30, this.from) : n && this.svg.contains(n) && n.dataset.t; if (t && t !== this.from) this.join(this.from, t); this.start(null); } return; }
       if (d.moved) { this.undo.push(d.before); return; }
       if (d.a) { this.undo.push(d.before); d.q.d.act(d.q, d.a); this.sim.idx = null; this.syncInsp(); }
     }
@@ -189,22 +259,22 @@
     key(e) {
       if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); this.del(); }
       else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); this.cmd('undo'); }
-      else if (e.key === 'Escape') { this.from = null; this.ghost.removeAttribute('d'); }
+      else if (e.key === 'Escape') this.start(null);
       else if (this.sel && this.sel.q) { const q = this.sel.q, m = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, -5], ArrowDown: [0, 5] }[e.key]; if (m) { e.preventDefault(); q.x += m[0]; q.y += m[1]; this.place(); } else if (e.key === ' ' && q.d.act && ['sw', 'spdt', 'appl', 'rcd', 'pen'].includes(q.type)) { e.preventDefault(); q.d.act(q, 't'); this.syncInsp(); } }
     }
 
     /* ---- 属性面板 ---- */
     inspect() {
-      const s = this.sel; this.big = null; this.bk = null;
-      if (!s) { this.insp.innerHTML = `<p class="tip">从一个接线柱拖到另一个接线柱就能连导线，也可以先后点两个接线柱。点选器材可以调节参数，点选电表会显示放大的表盘，点导线后按“删除选中”。</p>`; return; }
-      if (s.w) { this.insp.innerHTML = `<p class="tip">已选中一根导线。</p>`; return; }
+      const s = this.sel; this.big = null; this.bk = null; this.insp.classList.toggle('idle', !s);
+      if (!s) { this.insp.innerHTML = `<p class="tip">从一个接线柱拖到另一个接线柱就能连导线，也可以先后点两个接线柱。点选器材可以调节参数，点选电表会显示放大的表盘，选中后按“删除”可以去掉。${coarse() ? '单指滑动空白处平移画面，双指缩放。' : ''}</p>`; return; }
+      if (s.w) { this.insp.innerHTML = `<p class="tip">已选中一根导线，按“删除”去掉。</p>`; return; }
       const q = s.q, d = q.d, f = d.f.filter(z => !(z.secret && q.p.secret)), m = d.cat === '电表' && d.live;
       this.insp.innerHTML = (m ? `<svg class="big" viewBox="-4 -4 ${d.w + 10} ${d.h + 12}">${d.draw(q)}<g></g></svg>` : '') + `<div><h4>${d.name}${q.p.label ? '　' + esc(q.p.label) : ''}</h4><p>${d.use}</p>${d.care ? `<p class="care">${d.care}</p>` : ''}</div><div class="flds">${f.map(z => field(z, q.p[z.k], q.id)).join('')}${q.p.secret ? '<p class="tip">这个器材的部分参数未知，需要通过实验测出来。</p>' : ''}</div>`;
-      if (m) { this.big = this.insp.querySelector('.big g'); }
+      if (m) this.big = this.insp.querySelector('.big').lastElementChild;
     }
     syncInsp() {
       const q = this.sel && this.sel.q; if (!q) return;
-      if (this.big) { const s = this.insp.querySelector('.big'); const k = JSON.stringify(q.p); if (s.dataset.k !== k) { s.dataset.k = k; s.innerHTML = q.d.draw(q) + '<g></g>'; this.big = s.querySelector(':scope > g:last-child'); this.bk = null; } }
+      if (this.big) { const s = this.insp.querySelector('.big'); const k = JSON.stringify(q.p); if (s.dataset.k !== k) { s.dataset.k = k; s.innerHTML = q.d.draw(q) + '<g></g>'; this.big = s.lastElementChild; this.bk = null; } }
       for (const z of q.d.f) { const i = this.insp.querySelector(`[data-k="${z.k}"]`); if (!i || i === document.activeElement && (z.t === 'n' || z.t === 'v')) continue; const v = q.p[z.k]; if (z.t === 'b') i.checked = v; else i.value = v; const o = i.parentNode.querySelector('output'); if (o) o.textContent = showVal(z, z.pct ? v : +(+v).toFixed(3)); }
     }
     edit(e, done) {
@@ -222,13 +292,16 @@
     constructor(host, d, o = {}) {
       this.d = d; const s = this.s = Object.assign({}, d.s, { t: 0 }); if (d.init) d.init(s);
       this.W = 960; this.H = d.h || 500; const ctl = typeof d.ctl === 'function' ? d.ctl(s) : d.ctl || [];
-      host.innerHTML = `<div class="bench"><div class="bar">${o.bar || ''}</div><div class="board"><canvas tabindex="0" style="aspect-ratio:${this.W}/${this.H}" aria-label="${esc(d.alt || '实验情景')}"></canvas></div><div class="msg" role="status"></div><div class="insp"><div class="flds wide">${ctl.map(c => c.t === 'a' ? `<button data-a="${c.k}">${c.l}</button>` : field(c, s[c.k], 'sc')).join('')}</div></div></div>`;
+      host.innerHTML = `<div class="bench"><div class="bar"><div class="g1">${o.bar || ''}</div><div class="g2">${VIEW}</div></div><div class="board"><canvas tabindex="0" style="aspect-ratio:${this.W}/${this.H}" aria-label="${esc(d.alt || '实验情景')}"></canvas></div><div class="msg" role="status"></div><div class="insp"><div class="flds wide">${ctl.map(c => c.t === 'a' ? `<button data-a="${c.k}">${c.l}</button>` : field(c, s[c.k], 'sc')).join('')}</div></div></div>`;
       this.el = host.firstChild; const cv = this.cv = this.el.querySelector('canvas'), g = this.g = cv.getContext('2d'), m = this.el.querySelector('.msg');
       const inp = e => { const c = ctl.find(z => z.k === e.target.dataset.k); if (!c) return; s[c.k] = readField(c, e.target); const u = e.target.parentNode.querySelector('output'); if (u) u.textContent = showVal(c, s[c.k]); if (d.change) d.change(s, c.k); };
-      this.el.addEventListener('input', inp); this.el.addEventListener('change', inp);
-      this.el.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (a) { d.act(s, a.dataset.a); this.sync(ctl); } });
+      const box = this.insp = this.el.querySelector('.insp'); this.o = o; box.addEventListener('input', inp); box.addEventListener('change', inp);
+      box.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (a) { d.act(s, a.dataset.a); this.sync(ctl); } });
       const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * this.W, (e.clientY - r.top) / r.height * this.H]; };
-      if (d.drag) { cv.style.touchAction = 'none'; cv.style.cursor = 'grab'; cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); this.on = 1; d.drag(s, ...pt(e), 0); this.sync(ctl); }); cv.addEventListener('pointermove', e => { if (this.on) { d.drag(s, ...pt(e), 1); this.sync(ctl); } }); const off = () => { if (this.on) { this.on = 0; d.drag(s, 0, 0, 2); } }; cv.addEventListener('pointerup', off); cv.addEventListener('pointercancel', off); }
+      this.view = new View(this, cv); this.view.box.scrollLeft = (this.view.box.scrollWidth - this.view.box.clientWidth) / 2;
+      /* 触屏上只有按到可拖动的物体才算拖动，其余位置留给滚动 */
+      const grip = e => { const [x, y] = pt(e), m = 18 * this.W / cv.clientWidth; return (d.grip ? d.grip(s) : []).some(r => x > r[0] - m && x < r[0] + r[2] + m && y > r[1] - m && y < r[1] + r[3] + m); };
+      if (d.drag) { cv.addEventListener('touchstart', e => { if (e.touches.length === 1 && grip(e.touches[0])) e.preventDefault(); }, { passive: false }); cv.style.cursor = 'grab'; cv.addEventListener('pointerdown', e => { if (!e.isPrimary || e.pointerType !== 'mouse' && !grip(e)) return; cv.setPointerCapture(e.pointerId); this.on = 1; d.drag(s, ...pt(e), 0); this.sync(ctl); }); cv.addEventListener('pointermove', e => { if (this.on && e.isPrimary) { d.drag(s, ...pt(e), 1); this.sync(ctl); } }); const off = () => { if (this.on) { this.on = 0; d.drag(s, 0, 0, 2); } }; cv.addEventListener('pointerup', off); cv.addEventListener('pointercancel', off); this.abort = off; }
       this.last = 0; this.run = t => {
         if (this.dead) return; const dt = this.last ? Math.min(.05, (t - this.last) / 1000) : .016; this.last = t; s.t += dt;
         const w = cv.clientWidth, r = Math.min(2, devicePixelRatio || 1), k = w * r / this.W; if (cv.width !== Math.round(w * r)) { cv.width = Math.round(w * r); cv.height = Math.round(this.H * k); }
@@ -236,8 +309,8 @@
         d.draw(g, s, dt); const x = s.msg || ''; if (m.textContent !== x) m.textContent = x; if (o.tick) o.tick(s); requestAnimationFrame(this.run);
       }; requestAnimationFrame(this.run);
     }
-    sync(ctl) { for (const c of ctl) if (c.t !== 'a') { const i = this.el.querySelector(`[data-k="${c.k}"]`); if (c.t === 'b') i.checked = this.s[c.k]; else i.value = this.s[c.k]; const o = i.parentNode.querySelector('output'); if (o) o.textContent = showVal(c, +(+this.s[c.k]).toFixed(3)); } }
-    destroy() { this.dead = true; }
+    sync(ctl) { for (const c of ctl) if (c.t !== 'a') { const i = this.insp.querySelector(`[data-k="${c.k}"]`); if (c.t === 'b') i.checked = this.s[c.k]; else i.value = this.s[c.k]; const o = i.parentNode.querySelector('output'); if (o) o.textContent = showVal(c, +(+this.s[c.k]).toFixed(3)); } }
+    destroy() { this.dead = true; this.view.destroy(); }
   }
-  Object.assign(Lab, { Bench, Scene, esc, field, readField });
+  Object.assign(Lab, { ic, tool, wide, Bench, Scene, esc, field, readField });
 })();

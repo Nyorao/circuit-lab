@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>用手机或平板打开电学实验室</title>
+<style>body{margin:0;background:#fff;color:#222;font:17px/1.7 "Microsoft YaHei",system-ui,sans-serif}main{max-width:960px;margin:auto;padding:40px 24px}h1{font-size:24px;margin:0 0 24px}.row{display:flex;flex-wrap:wrap;gap:24px 44px;align-items:center;margin-bottom:32px}svg{width:260px;height:260px;background:#fff;border:1px solid #ccc;flex:none}.u{font-size:24px;font-weight:700;user-select:all;word-break:break-all}.row>div{flex:1 1 320px}ul{padding-left:1.2em;margin:0}li{margin:8px 0}p{margin:0 0 8px}h2{font-size:20px;margin:0 0 8px}</style></head>
+<body><main><h1>用手机或平板扫码打开</h1><div id="l"></div><h2>打不开时检查</h2><ul><li>手机和电脑要连同一个 Wi-Fi。访客网络、校园网可能禁止设备互相访问，可以改用手机热点，让电脑连上去。</li><li>第一次使用时 Windows 会询问防火墙，选“允许访问”，并勾选专用网络。</li><li>保持电脑上的黑色窗口开着，关掉它就停止共享。</li><li>页面打开后全部内容都在手机里，断开网络也能继续用，只是刷新或关闭页面后要重新扫码。</li></ul></main>
+<script>
+/* 二维码：固定版本 3、纠错等级 L、字节模式，最多 53 个字符 */
+function qr(text) {
+  const N = 29, by = [...new TextEncoder().encode(text)]; if (by.length > 53) throw new Error('地址太长');
+  const bits = []; const put = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push(v >> i & 1); }; put(4, 4); put(by.length, 8); by.forEach(b => put(b, 8)); put(0, 4);
+  const d = []; for (let i = 0; i < bits.length; i += 8) d.push(parseInt(bits.slice(i, i + 8).join(''), 2)); for (let p = 0; d.length < 55; p++) d.push(p % 2 ? 17 : 236);
+  const E = [], L = []; for (let i = 0, x = 1; i < 255; i++) { E[i] = x; L[x] = i; x <<= 1; if (x > 255) x ^= 285; } const mul = (a, b) => a && b ? E[(L[a] + L[b]) % 255] : 0;
+  let g = [1]; for (let i = 0; i < 15; i++) { const n = [...g, 0]; g.forEach((c, j) => { n[j + 1] ^= mul(c, E[i]); }); g = n; }
+  const r = [...d, ...Array(15).fill(0)]; for (let i = 0; i < 55; i++) { const c = r[i]; if (c) g.forEach((k, j) => { r[i + j] ^= mul(k, c); }); } const cw = [...d, ...r.slice(55)];
+  const m = Array.from({ length: N }, () => Array(N).fill(null)), set = (y, x, v) => { if (y >= 0 && x >= 0 && y < N && x < N) m[y][x] = v ? 1 : 0; };
+  for (const [y0, x0] of [[0, 0], [0, N - 7], [N - 7, 0]]) for (let y = -1; y < 8; y++) for (let x = -1; x < 8; x++) { const k = Math.max(Math.abs(y - 3), Math.abs(x - 3)); set(y0 + y, x0 + x, k !== 2 && k < 4); }
+  for (let y = -2; y < 3; y++) for (let x = -2; x < 3; x++) set(22 + y, 22 + x, Math.max(Math.abs(y), Math.abs(x)) !== 1);
+  for (let i = 8; i < N - 8; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  const f = '111011111000100'; for (let i = 0; i < 15; i++) { const b = +f[14 - i]; set(i < 6 ? i : i < 8 ? i + 1 : N - 15 + i, 8, b); set(8, i < 8 ? N - 1 - i : i < 9 ? 7 : 14 - i, b); } set(N - 8, 8, 1);
+  let k = 0, up = true; for (let x = N - 1; x > 0; x -= 2) { if (x === 6) x--; for (let j = 0; j < N; j++) { const y = up ? N - 1 - j : j; for (const c of [x, x - 1]) if (m[y][c] === null) { const b = k < 560 ? cw[k >> 3] >> (7 - k % 8) & 1 : 0; k++; m[y][c] = b ^ ((y + c) % 2 === 0 ? 1 : 0); } } up = !up; }
+  return m;
+}
+if (typeof document !== 'undefined') { const U = /*URLS*/[]/*END*/; document.getElementById('l').innerHTML = U.map(u => { let d = ''; qr(u).forEach((r, y) => r.forEach((v, x) => { if (v) d += `M${x} ${y}h1v1h-1z`; })); return `<div class="row"><svg viewBox="-4 -4 37 37" shape-rendering="crispEdges" role="img" aria-label="二维码"><path d="${d}"/></svg><div><p>扫码，或在手机浏览器里输入：</p><p class="u">${u}</p></div></div>`; }).join('') || '<p>没有找到局域网地址。请先让电脑连上 Wi-Fi 或网线，再重新打开这个工具。</p>'; }
+</script></body></html>
